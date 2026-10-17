@@ -37,7 +37,7 @@ Multi-channel decision & remote-control bridge for [DeepSeek Harness](https://gi
 
 Full evidence, including the host-version compatibility matrix: `dsh-plugin-supersession-review-20261005.md`.
 
-![Terminal demo of dsh-reach: dsh-reach — install, then answer a decision card from chat](https://raw.githubusercontent.com/PerryLink/dsh-reach/main/docs/assets/dsh-reach-demo.png)
+![Terminal demo of dsh-reach: dsh-reach — install, then answer a decision card from chat](https://raw.githubusercontent.com/PerryLink/dsh-reach/main/docs/assets/dsh-reach-hero.png)
 
 ![Animated terminal demo of dsh-reach](https://raw.githubusercontent.com/PerryLink/dsh-reach/main/docs/assets/dsh-reach-demo.gif)
 
