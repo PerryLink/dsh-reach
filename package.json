@@ -263,6 +263,7 @@
     "@deepseek-ai/dsh-client-ui-plugin-manager": "0.2.2-rc.4"
   },
   "scripts": {
+    "coverage": "vitest run --coverage",
     "build": "node scripts/prepare.mjs",
     "typecheck": "tsc --noEmit",
     "typecheck:ci": "tsc -p tsconfig.ci.json --noEmit",
