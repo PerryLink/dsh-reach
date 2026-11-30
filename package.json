@@ -260,6 +260,7 @@
     "typescript": "^7.0.0"
   },
   "scripts": {
+    "coverage": "vitest run --coverage",
     "build": "node scripts/prepare.mjs",
     "typecheck": "tsc --noEmit",
     "typecheck:ci": "tsc -p tsconfig.ci.json --noEmit",
