@@ -274,7 +274,8 @@
     "check:lockfile": "node scripts/check-lockfile-drift.mjs",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "check:contract-drift": "node scripts/check-contract-drift.mjs",
-    "check:credential-leak": "node scripts/check-credential-leak.mjs"
+    "check:credential-leak": "node scripts/check-credential-leak.mjs",
+    "check": "pnpm run lint && pnpm test"
   },
   "license": "Apache-2.0",
   "funding": {
