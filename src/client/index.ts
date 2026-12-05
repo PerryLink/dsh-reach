@@ -1,6 +1,6 @@
 /**
  * `dsh-reach`, browser half: mounts the `reach` Remote contribution and
- * registers the settings tab (`settings.plugins.tab`, id `reach`). All data
+ * registers the settings tab (`settings.section`, id `reach`). All data
  * arrives through the `remote.reach` namespace.
  *
  * @module dsh-reach/client
@@ -11,7 +11,7 @@ import type { Context } from '@deepseek-ai/cordis'
 // cordis Context — the published assembly package that owns the merge.
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
-// Type-only: pulls the 'settings.plugins.tab' SlotMap declaration in.
+// Type-only: pulls the 'settings.section' SlotMap declaration in.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { ReachConfigInput, ReachConfigResult, ReachStatus } from '../wire.ts'
@@ -85,8 +85,8 @@ export async function apply(ctx: Context): Promise<void> {
       },
     }
 
-    slots.inject('settings.plugins.tab', () => slots.register({
-      name: 'settings.plugins.tab',
+    slots.inject('settings.section', () => slots.register({
+      name: 'settings.section',
       id: 'reach',
       order: 50,
       label: () => t('tab'),
