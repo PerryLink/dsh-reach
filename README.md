@@ -4,11 +4,11 @@
 dsh plugin --profile <name> add dsh-reach
 ```
 
-
 **English** | [简体中文](README-zh.md) | [Español](README-es.md) | [Português](README-pt.md) | [हिन्दी](README-hi.md)
 
 Multi-channel decision & remote-control bridge for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations) and answers them from chat, with a session console, per-channel security, and an open push service.
 
+Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/PerryLink/dsh-reach/badge)](https://api.securityscorecards.dev/projects/github.com/PerryLink/dsh-reach)
@@ -57,7 +57,6 @@ Restart DSH after installation (bundle patches apply at startup).
 
 *English:* part of a 95 plugin family for DeepSeek Harness. If it is useful, **a star helps the next person find it** — nothing is gated behind it.
 
-
 ## What is dsh-reach?
 
 Full evidence, including the host-version compatibility matrix: `dsh-plugin-supersession-review-20261005.md`.
@@ -65,8 +64,6 @@ Full evidence, including the host-version compatibility matrix: `dsh-plugin-supe
 ![Workflow diagram for dsh-reach: install → open panel → act.](docs/assets/dsh-reach-flow.svg)
 
 *Workflow overview: install → open panel → act. The examples below use the real command surface.*
-
-
 
 ## Maintenance status: 🧊 FROZEN
 
