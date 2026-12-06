@@ -13,6 +13,7 @@ import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: pulls the 'settings.section' SlotMap declaration in.
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
+import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { ReachConfigInput, ReachConfigResult, ReachStatus } from '../wire.ts'
 import { REACH_REMOTE } from './remote.ts'
