@@ -11,7 +11,7 @@
 
 Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations) and answers them from chat, with a session console, per-channel security, and an open push service.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -50,7 +50,7 @@ Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 [![npm downloads](https://img.shields.io/npm/dm/dsh-reach)](https://www.npmjs.com/package/dsh-reach)
 [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-reach?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-reach?ref=badge)
 
-> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.23); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
+> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.29); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
 > The design plan, competitor research, official contract verification, and
 > phased roadmap live in
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -95,7 +95,7 @@ Full evidence, including the host-version compatibility matrix: `dsh-plugin-supe
 
 > **Frozen on 2026-10-05. No new features.** This package still works, and it is not retired — but it no longer receives feature work. Only a genuine breakage will be fixed.
 
-**Release: v0.1.28** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
+**Release: v0.1.29** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
 
 Maintainers treat this capability as one where **the ecosystem has converged on a more widely adopted implementation**, so effort has moved elsewhere. The comparison below was measured on 2026-10-05 and is recorded so nobody has to redo it.
 
@@ -118,7 +118,7 @@ Maintainers treat this capability as one where **the ecosystem has converged on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.2-rc.4** (GitHub tag). Peer range `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.2-0 <0.3.0`; the dev/test pins deliberately stay on the published `0.1.7-rc.2` line, which is the face the `typecheck:ci` ruler measures (the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). Verified 2026-11-18 with the full gate chain; the bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
+| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4** (GitHub tag; verified 2026-12-05). `engines.dsh` is `>=0.2.0-0 <0.4.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.2.3-alpha.4` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -127,18 +127,31 @@ Maintainers treat this capability as one where **the ecosystem has converged on 
   are mirrored to WeChat (iLink/ClawBot) with stable `#token` ids and `P{n}`
   numbering; reply `1`/`2`, `P1=1 P2=2`, `P1=Q1=2`, or `/rp` `/rq` — answered
   through the native pending waterfall (first reply wins with the GUI).
-- **Fail-closed security**: first sender becomes the owner; empty allowlists
-  deny everyone; unknown senders are audited and never answered.
+- **Fail-closed security**: nobody is authorized by default. An owner is only
+  produced from the allowlist, or — while the allowlist is empty — by sending
+  the one-time pairing code printed to the plugin log / settings page; the
+  first sender alone never becomes the owner. Unknown senders are audited and
+  cannot reach the agent or answer a card.
 - **Session console**: `/status /silent /notify /tasks /enter /history /stop
   /next /help` plus native DSH command passthrough.
-- **Proactive push**: the `reach_send` tool with an outbound file fence; rate
-  budget + FIFO re-queue; silent mode; background completion notices.
+- **Proactive push**: the `reach_send` tool (text only; an optional `filePath`
+  is path-checked and appended to the text, the file itself is not uploaded);
+  rate budget + FIFO re-queue; silent mode; background completion notices.
 - **Settings tab**: Settings → Plugins → IM Bridge (status, switches,
   re-scan/logout).
 - **Open channel registry**: third-party plugins register a channel via
   `ctx.get('reachChannels').registerChannel({ id, adapter, priority,
   ownsChatId, startMonitor })`; routing, outbound, and monitor lifecycle are
   all bridge-owned (QQ/DingTalk/WeCom ride this same path).
+
+### Sender identity and group chats
+
+On Telegram, Feishu, QQ, DingTalk and WeCom the bridge's `sender` is the
+channel-scoped **chat/conversation id**, not the individual member. In a group
+chat every member therefore shares one identity: if you allowlist or pair a
+group, any member of that group can approve/deny cards and drive the session.
+Configure the allowlist per chat and only add chats whose every member you
+trust. WeChat iLink direct chats use the user's own id.
 
 ### Examples
 
@@ -199,13 +212,13 @@ the load loudly):
 | `silent` | `false` | Only final replies, no per-step streaming |
 | `cwd` | `''` | Default working directory for new IM sessions ('' = host cwd) |
 | `baseUrl` / `cdnBaseUrl` / `botType` | iLink defaults | WeChat gateway, media CDN, bot type |
-| `allowFrom` | `[]` | Sender allowlist (empty = fail-closed; first sender = owner) |
+| `allowFrom` | `[]` | Sender allowlist, merged with the persisted list (empty = pairing code required) |
 | `queueMode` | `queue` | Busy delivery: `queue` or `steer` |
 | `maxQueue` / `sendBudget` / `windowSec` | `50` / `10` / `60` | Queue cap, per-window send budget, window seconds |
 | `denyUnauthorized` | `false` | Silently ignore (true) or notice (false) unknown senders |
-| `authCode` | `''` | Shared secret the IM side must present before a message is accepted |
+| `authCode` | `''` | Optional decision code: every approval/question reply (`1`, `P1=1`, `/rp`, natural language…) must end with `:<code>` |
 | `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
-| `pushToken` | `''` | Token for the open push service (`reach_send` HTTP surface) |
+| `pushToken` | `''` | Bearer token for `POST /reach/api/push`; empty **disables the HTTP route** (the in-process `ctx.reachPush` service stays available) |
 | `telegramToken` | `''` | Telegram bot token for the Telegram channel |
 
 ## Development
@@ -223,14 +236,17 @@ All PerryLink plugins are browsable in the built-in DSH Desktop Market: **Market
 
 ## Interoperability with other DSH plugins
 
-Verified against **DSH `0.2.0-rc.2`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
+Verified against **DSH `0.2.3-alpha.4`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
 
 This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
 
 - **No tool-name collision.** Every tool is namespaced; no bare name owned by a shipped tool or another plugin is registered.
 - **No service-key collision.** It provides `reach`, `reachChannels`, `reachPush`; those keys are not a built-in seam and are not provided by any surveyed high-star plugin.
 - **No slot collision.** It registers no client slot key, so it cannot contend for a `shadows-shipped-ui` seat.
-- **No HTTP route collision.** It registers no `webServer` prefix.
+- **One explicit HTTP route.** `POST /reach/api/push` is registered only when
+  `pushToken` is non-empty; it accepts loopback sources only, requires the
+  matching Bearer token, and caps the body at 64 KiB. With the default empty
+  `pushToken` no route is registered at all.
 - **No patch-layer collision.** The bundle patch only `insert`s its own row; it never overrides a built-in row's `config`.
 - **No global mutation.** It does not patch prototypes, rewrite `process.env`, or replace the global fetch dispatcher.
 

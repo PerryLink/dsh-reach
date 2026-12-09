@@ -16,7 +16,10 @@
  * slash commands already fall back to).
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 
 /** Shared with the hoisted module mock (vi.mock factories cannot close over locals). */
@@ -40,6 +43,16 @@ import { resolveConfig } from '../src/config.ts'
 import { fakeSettingsForms, type ConfigureCall } from './fixtures/settings.ts'
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+
+let tempHome: string
+beforeEach(() => {
+  tempHome = mkdtempSync(path.join(tmpdir(), 'dsh-reach-home-'))
+  process.env['DSH_HOME'] = tempHome
+})
+afterEach(() => {
+  delete process.env['DSH_HOME']
+  rmSync(tempHome, { recursive: true, force: true })
+})
 
 interface CapturedTool {
   readonly name: string

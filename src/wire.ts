@@ -42,6 +42,10 @@ export const reachStatusSchema = z.object({
   notifyTaskEvents: z.boolean(),
   queueMode: z.enum(['queue', 'steer']),
   channels: z.array(reachChannelStatusSchema),
+  /** Paired owner (sender id), absent while pairing is pending. */
+  owner: z.string().optional(),
+  /** One-time pairing code, present only while no owner/allowlist exists. */
+  pairingCode: z.string().optional(),
 })
 
 export type ReachStatus = z.infer<typeof reachStatusSchema>

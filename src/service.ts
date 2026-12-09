@@ -15,6 +15,7 @@ export interface ReachServiceOptions {
   readonly security: {
     readonly owner: () => string | undefined
     readonly allowFrom: () => readonly string[]
+    readonly pairingCode: () => string | undefined
     readonly setAllowFrom: (users: readonly string[]) => void
   }
 }
@@ -52,6 +53,8 @@ export class ReachService extends TypertRemoteService {
       notifyTaskEvents: this.bridge.taskEventsGate() === 'on',
       queueMode: this.bridge.queueMode(),
       channels: [...this.bridge.channelStatuses()],
+      ...(this.security.owner() !== undefined ? { owner: this.security.owner() } : {}),
+      ...(this.security.pairingCode() !== undefined ? { pairingCode: this.security.pairingCode() } : {}),
     }
   }
 

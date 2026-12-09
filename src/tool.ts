@@ -1,7 +1,10 @@
 /**
- * The `reach_send` model tool: proactive push of text/files to an authorized
- * IM user through the bridge's ordered outbound queue. File parts are fenced:
- * only the session workspace and the configured storage dir are readable.
+ * The `reach_send` model tool: proactive push of a TEXT message to an
+ * authorized IM user through the bridge's ordered outbound queue. `filePath`
+ * is a path assertion only — the file is checked to be readable and inside
+ * the allowed roots, then its absolute path is appended to the text. The file
+ * itself is never uploaded (no current channel adapter sends attachments
+ * through this tool).
  */
 
 import { readFileSync } from 'node:fs'
@@ -18,10 +21,10 @@ export interface ReachSendOptions {
 export function reachSendTool(options: ReachSendOptions): ReturnType<typeof defineTool> {
   return defineTool({
     name: 'reach_send',
-    description: 'Push a text message (and optionally a workspace file) to the authorized IM user through the dsh-reach bridge.',
+    description: 'Push a text message to the authorized IM user through the dsh-reach bridge. filePath is optional: it must be an absolute, readable path inside the workspace/storage roots, and only its path is appended to the text — the file itself is not sent.',
     parameters: {
       text: { type: 'string', required: true, description: 'Message text to send.' },
-      filePath: { type: 'string', description: 'Optional absolute path of a workspace file to attach.' },
+      filePath: { type: 'string', description: 'Optional absolute path inside the workspace/storage roots; only the path text is sent, not the file.' },
     },
     output: {
       schema: {

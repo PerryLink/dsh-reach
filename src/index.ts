@@ -58,6 +58,8 @@ import { reachSendTool } from './tool.ts'
 import { registerChannelPrompt } from './prompt.ts'
 import { ReachService } from './service.ts'
 import { createReachPush, registerPushRoute } from './push.ts'
+import { seedSecurity } from './security.ts'
+import { FileSecurityStore } from './security-store.ts'
 import type {} from './types.ts'
 
 export const name = 'reach'
@@ -143,21 +145,21 @@ export function apply(ctx: Context, config: Config): void {
   const resolved = resolveConfig(config)
   const log = (message: string): void => ctx.logger.info(`dsh-reach: ${message}`)
   const storageDir = resolveStorageDir('')
+  const securityStore = new FileSecurityStore(storageDir)
 
   // Consumer — consume the optional host services through `ctx.get` and
   // degrade each feature surface when its seam is absent.
   const tools = ctx.get('tools') as ToolsFace | undefined
   const credentials = ctx.get('credentials') as CredentialProvider | undefined
 
-  // Runtime state is session-scoped: the durable form it used to ride (a
-  // `settings.register` namespace) no longer exists on the host line this
-  // package targets, and `reach-runtime` was plugin-private bookkeeping rather
-  // than user-editable configuration, so it has no honest landing point on the
-  // Config form. State therefore resets with the process; what has to outlive a
-  // restart already lives elsewhere — channel tokens in `ctx.credentials`, and
-  // the user-facing toggles below in the row config.
+  // Runtime state is session-scoped EXCEPT the owner/allowlist pair: that one
+  // is the authorization boundary, so it is seeded from the row config and
+  // persisted to `$DSH_HOME/dsh-reach/security.json` (see SecurityStore).
+  // Everything else (chat bindings, delivery bookkeeping, toggles) still
+  // resets with the process.
+  const seededSecurity = seedSecurity(securityStore.load(), resolved.allowFrom)
   let memoryState: ReachRuntimeState = {
-    security: undefined,
+    security: seededSecurity,
     chatSessions: undefined,
     workspaceCwd: undefined,
     delivered: undefined,
@@ -168,8 +170,28 @@ export function apply(ctx: Context, config: Config): void {
     queueMode: undefined,
   }
   const readState = (): ReachRuntimeState => memoryState
+  let persistedSecurity = JSON.stringify(seededSecurity)
   const writeState = (next: ReachRuntimeState): void => {
     memoryState = next
+    if (next.security === undefined) return
+    const serialized = JSON.stringify(next.security)
+    if (serialized === persistedSecurity) return
+    persistedSecurity = serialized
+    try {
+      securityStore.save(next.security)
+    } catch (error: unknown) {
+      log(`security state write failed: ${String(error)}`)
+    }
+  }
+  if (seededSecurity.owner !== undefined) {
+    log(`owner: ${seededSecurity.owner}`)
+  } else if (seededSecurity.pairingCode !== undefined) {
+    try {
+      securityStore.save(seededSecurity)
+    } catch (error: unknown) {
+      log(`security state write failed: ${String(error)}`)
+    }
+    log(`no owner paired — one-time pairing code: ${seededSecurity.pairingCode} (send it from the first IM chat; also shown in Settings → IM Bridge)`)
   }
   // Adapter construction comes first: a throw inside a constructor must not
   // leave half-built registrations behind (A7-②), and the settings-page policy
@@ -309,6 +331,7 @@ export function apply(ctx: Context, config: Config): void {
       security: {
         owner: () => readState().security?.owner,
         allowFrom: () => readState().security?.allowFrom ?? [],
+        pairingCode: () => readState().security?.pairingCode,
         setAllowFrom: (users) => {
           bridge.patchSecurity(users)
         },
@@ -339,7 +362,7 @@ export function apply(ctx: Context, config: Config): void {
   // Open push surface: ctx.reachPush.notify() + POST /reach/api/push (loopback).
   const push = createReachPush(ctx, { bridge, pushToken: resolved.pushToken })
   ctx.effect(() => ctx.provide('reachPush', push), 'dsh-reach: reachPush service')
-  ctx.effect(() => registerPushRoute(ctx, push, resolved.pushToken), 'dsh-reach: /reach/api/push route')
+  ctx.effect(() => registerPushRoute(ctx, push, resolved.pushToken, log), 'dsh-reach: /reach/api/push route')
 
   // Busy-task progress digest (off when digestSec = 0).
   if (resolved.digestSec > 0) {

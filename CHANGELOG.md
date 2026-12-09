@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.1.29] - 2026-12-09
+
+### Security
+
+- **`allowFrom` is now enforced at startup, and the first sender can no longer
+  become the owner.** `resolved.allowFrom` is seeded into the bridge security
+  state; an owner is only produced from that allowlist, or — while the
+  allowlist is empty — by sending the one-time pairing code printed to the
+  plugin log and shown in Settings → IM Bridge. Owner and allowlist persist to
+  `$DSH_HOME/dsh-reach/security.json` (mode `0600`) and survive a restart.
+- **`authCode` is enforced on every decision entry point.** Natural-language
+  approvals/rejections, bare `1`/`2`, `P<n>=`, `#token=`, `/rp`, and `/rq` all
+  pass one gate, so "批准" can no longer bypass a configured code. Replies may
+  carry the code as a suffix (`1:<code>`, `P1=1:<code>`, `/rp:<code>`).
+- **`POST /reach/api/push` is disabled when `pushToken` is empty** (the default)
+  instead of registering an anonymous route that accepts any loopback caller.
+  When enabled it uses a constant-time Bearer comparison and rejects bodies
+  larger than 64 KiB. The in-process `ctx.reachPush` service is unchanged.
+
+### Changed
+
+- `reach_send` is documented as **text-only**: an optional `filePath` is
+  path-checked and appended to the message, but the file itself is not sent.
+- `SECURITY.md` rewritten to describe the implemented behaviour: owner pairing,
+  unknown senders, plaintext `authCode`/`pushToken`/`telegramToken`, the lexical
+  (not `realpath`) file-path check, and the push route's actual guards.
+- READMEs disclose that on Telegram/Feishu/QQ/DingTalk/WeCom the `sender` is
+  the chat/conversation id, so group members share one identity — configure the
+  allowlist per chat.
+- Version/engines restored to the released line: `package.json` is `0.1.29`
+  (main had regressed to `0.1.23` while npm/tag were `0.1.28`),
+  `engines.dsh` is `>=0.2.0-0 <0.4.0-0` as on `v0.1.28`, and every README
+  stamp and the compatibility table now say `0.1.29` / `dsh-v0.2.3-alpha.4`.
+
+This entry resumes the changelog after the `0.1.24`–`0.1.28` releases; their
+tag notes live on the GitHub releases page.
+
 ## [0.1.23] - 2026-10-22
 
 ### Fixed
@@ -294,4 +331,3 @@ Adds the versioned five-language **interoperability declaration** to the READMEs
   token/numbered replies, multi-card guard, `/rp`, timeout policies,
   narrowed capture, authorization, silent relay, turn/end gate, budget/FIFO
   re-queue) plus the built-artifact entry-contract check.
-
