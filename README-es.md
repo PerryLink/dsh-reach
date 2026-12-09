@@ -28,7 +28,7 @@ dsh plugin --profile <name> add dsh-reach
 
 Puente multicanal de decisiones y control remoto para [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): envía las tarjetas de aprobación/pregunta de cualquier espacio de trabajo a canales IM (WeChat iLink, Telegram, Feishu — más las bases v2 de QQ/DingTalk/WeCom) y permite responderlas desde el chat, con consola de sesión, seguridad por canal y un servicio abierto de notificaciones.
 
-> **Estado: Fases 1–3 completas (canales WeChat + Telegram + Feishu, v0.1.23); bases de canales v2 (QQ/DingTalk/WeCom) sobre el registro abierto `reachChannels`.**
+> **Estado: Fases 1–3 completas (canales WeChat + Telegram + Feishu, v0.1.29); bases de canales v2 (QQ/DingTalk/WeCom) sobre el registro abierto `reachChannels`.**
 > El plan de diseño, la investigación de la competencia, la verificación de
 > contratos oficiales y la hoja de ruta están en
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -84,7 +84,7 @@ Este plugin forma parte de la [familia de plugins DSH](https://github.com/PerryL
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4 (tag de GitHub). Rango de peers `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; los pines de dev/test se mantienen a propósito en la línea publicada `0.1.7-rc.2`, que es la cara que mide la regla `typecheck:ci` (la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). Verificado el 2026-12-05 con la cadena completa de gates; el smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
+| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4** (tag de GitHub; verificado el 2026-12-05). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0`, y los pines de dev/test son `0.2.3-alpha.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -94,8 +94,12 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 ```
 
 - Tarjetas de decisión de cualquier espacio de trabajo enviadas a WeChat con numeración estable; respuesta con `1`/`2`, `P1=1 P2=2` o `/rp` `/rq`.
-- Seguridad fail-closed: el primer remitente es el propietario; listas vacías niegan a todos.
+- Seguridad fail-closed: nadie está autorizado por defecto. El owner solo sale de la allowlist o, con la lista vacía, de enviar el código de emparejamiento de un solo uso que aparece en el log/ajustes; el primer remitente ya no se convierte en owner. Los desconocidos solo se auditan y no alcanzan al agente ni responden tarjetas.
 - Consola de sesión (`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model /perm /history /stop /next`) y pestaña de ajustes.
+
+### Identidad del remitente y chats de grupo
+
+En Telegram, Feishu, QQ, DingTalk y WeCom el `sender` es el **id del chat/conversación**, no el del miembro. En un grupo todos comparten una identidad: si se permite o empareja un grupo, cualquier miembro puede aprobar/rechazar tarjetas y manejar la sesión. Configura la allowlist por chat y añade solo chats de confianza. Los chats directos de WeChat iLink usan el id del usuario.
 
 ### Ejemplos
 
@@ -147,9 +151,9 @@ Son los puntos de entrada reales; instala y llama a uno.
 | `textChunkLimit` | `4000` | Límite de caracteres por fragmento de respuesta larga |
 | `silent` | `false` | Solo respuestas finales, sin streaming por pasos |
 | `cwd` | `''` | Directorio de trabajo por defecto para sesiones IM nuevas |
-| `authCode` | `''` | Shared secret the IM side must present before a message is accepted |
+| `authCode` | `''` | Código de decisión opcional: toda respuesta de aprobación/pregunta (`1`, `P1=1`, `/rp`, lenguaje natural…) debe terminar en `:<code>` |
 | `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
-| `pushToken` | `''` | Token for the open push service (`reach_send` HTTP surface) |
+| `pushToken` | `''` | Bearer token de `POST /reach/api/push`; vacío **desactiva la ruta HTTP** (el servicio `ctx.reachPush` en proceso sigue disponible) |
 | `telegramToken` | `''` | Telegram bot token for the Telegram channel |
 
 ## Development
@@ -167,14 +171,14 @@ Todos los plugins de PerryLink pueden explorarse en el mercado integrado de DSH 
 
 ## Interoperability with other DSH plugins
 
-Verificado contra **DSH `0.2.0-rc.2`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
+Verificado contra **DSH `0.2.3-alpha.4`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
 
 Este plugin **no interfiere** con otros plugins, incluidos los de más estrellas:
 
 - **Sin colisión de nombres de herramienta.** Todas las herramientas llevan espacio de nombres; ninguna ocupa un nombre desnudo ya perteneciente a una herramienta incluida u otro plugin.
 - **Sin colisión de clave de servicio.** Solo provee `reach`, `reachChannels`, `reachPush`; esa clave no es una costura incluida ni la provee ningún plugin de más estrellas.
 - **Sin colisión de slot.** No registra ninguna clave de slot de cliente, así que no disputa un asiento `shadows-shipped-ui`.
-- **Sin colisión de ruta HTTP.** No registra ningún prefijo `webServer`.
+- **Una ruta HTTP explícita.** `POST /reach/api/push` solo se registra con `pushToken` no vacío; acepta únicamente loopback, exige el Bearer correcto y limita el cuerpo a 64 KiB. Con el `pushToken` vacío por defecto no se registra ninguna ruta.
 - **Sin colisión en la capa de patch.** El patch del bundle solo hace `insert` de su propia fila; nunca sobrescribe el `config` de una fila incluida.
 - **Sin mutación global.** No parchea prototipos, ni reescribe `process.env`, ni reemplaza el dispatcher global de fetch.
 

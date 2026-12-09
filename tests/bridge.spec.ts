@@ -220,11 +220,11 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
     expect(none.adapter.sent.length).toBe(0)
   })
 
-  it('bootstrap-pairs the first inbound sender as owner', () => {
+  it('never promotes an empty-allowlist first sender to owner', () => {
     const ctx = new Context()
     ctx.provide('agents', makeAgents())
     let current: ReachRuntimeState = {
-      security: { owner: undefined, allowFrom: [] },
+      security: { owner: undefined, allowFrom: [], pairingCode: 'abcd1234' },
       chatSessions: undefined,
       workspaceCwd: undefined,
       delivered: undefined,
@@ -234,7 +234,36 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
       notifyTaskEvents: false,
       queueMode: undefined,
     }
-    const unpaired = new Bridge({
+    const adapter = new FakeAdapter()
+    const bridge = new Bridge({
+      ctx: ctx as never,
+      config: resolveConfig({}),
+      adapters: [adapter],
+      readState: () => current,
+      writeState: (next) => { current = next },
+      log: () => {},
+    })
+    bridge.handleInbound({ sender: 'stranger', chatId: 'stranger', parts: [{ type: 'text', text: 'hello' }] })
+    expect(bridge.firstUser()).toBeUndefined()
+    expect(current.security?.owner).toBeUndefined()
+    expect(adapter.sent.at(-1)?.parts[0]).toMatchObject({ type: 'text', text: expect.stringContaining('配对码') })
+  })
+
+  it('lets an allowlisted sender become owner without a pairing code', () => {
+    const ctx = new Context()
+    ctx.provide('agents', makeAgents())
+    let current: ReachRuntimeState = {
+      security: { owner: undefined, allowFrom: ['u2'] },
+      chatSessions: undefined,
+      workspaceCwd: undefined,
+      delivered: undefined,
+      audit: undefined,
+      silent: undefined,
+      crossSessionNotify: true,
+      notifyTaskEvents: false,
+      queueMode: undefined,
+    }
+    const bridge = new Bridge({
       ctx: ctx as never,
       config: resolveConfig({}),
       adapters: [new FakeAdapter()],
@@ -242,8 +271,72 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
       writeState: (next) => { current = next },
       log: () => {},
     })
-    unpaired.handleInbound({ sender: 'stranger', chatId: 'stranger', parts: [{ type: 'text', text: 'hello' }] })
-    expect(unpaired.firstUser()).toBe('stranger')
+    bridge.handleInbound({ sender: 'u2', chatId: 'u2', parts: [{ type: 'text', text: 'hello' }] })
+    expect(bridge.firstUser()).toBe('u2')
+    expect(current.security?.owner).toBe('u2')
+  })
+
+  it('claims owner only with the correct one-time pairing code', () => {
+    const ctx = new Context()
+    ctx.provide('agents', makeAgents())
+    let current: ReachRuntimeState = {
+      security: { owner: undefined, allowFrom: [], pairingCode: 'abcd1234' },
+      chatSessions: undefined,
+      workspaceCwd: undefined,
+      delivered: undefined,
+      audit: undefined,
+      silent: undefined,
+      crossSessionNotify: true,
+      notifyTaskEvents: false,
+      queueMode: undefined,
+    }
+    const adapter = new FakeAdapter()
+    const bridge = new Bridge({
+      ctx: ctx as never,
+      config: resolveConfig({}),
+      adapters: [adapter],
+      readState: () => current,
+      writeState: (next) => { current = next },
+      log: () => {},
+    })
+    bridge.handleInbound({ sender: 'stranger', chatId: 'stranger', parts: [{ type: 'text', text: 'wrong-code' }] })
+    expect(current.security?.owner).toBeUndefined()
+    bridge.handleInbound({ sender: 'stranger', chatId: 'stranger', parts: [{ type: 'text', text: 'abcd1234' }] })
+    expect(current.security?.owner).toBe('stranger')
+    expect(current.security?.pairingCode).toBeUndefined()
+    expect(adapter.sent.at(-1)?.parts[0]).toMatchObject({ type: 'text', text: expect.stringContaining('配对成功') })
+  })
+
+  it('cannot approve a card before pairing on an empty allowlist', async () => {
+    const ctx = new Context()
+    ctx.provide('agents', makeAgents())
+    let current: ReachRuntimeState = {
+      security: { owner: undefined, allowFrom: [], pairingCode: 'abcd1234' },
+      chatSessions: undefined,
+      workspaceCwd: undefined,
+      delivered: undefined,
+      audit: undefined,
+      silent: undefined,
+      crossSessionNotify: true,
+      notifyTaskEvents: false,
+      queueMode: undefined,
+    }
+    const adapter = new FakeAdapter()
+    const next = vi.fn(async () => 'unavailable' as ApprovalOutcome)
+    const bridge = new Bridge({
+      ctx: ctx as never,
+      config: resolveConfig({}),
+      adapters: [adapter],
+      readState: () => current,
+      writeState: (nextState) => { current = nextState },
+      log: () => {},
+    })
+    // No authorized user: the card is delegated rather than mirrored to a stranger.
+    const outcome = bridge.onApproval(makeRequest(), next)
+    await expect(outcome).resolves.toBe('unavailable')
+    bridge.handleInbound({ sender: 'stranger', chatId: 'stranger', parts: [{ type: 'text', text: '1' }] })
+    expect(current.security?.owner).toBeUndefined()
+    expect(adapter.sent.some((entry) => (entry.parts[0] as { text?: string } | undefined)?.text?.includes('已允许'))).toBe(false)
   })
 
   it('ignores unauthorized senders and sends a notice (denyUnauthorized=false)', () => {
@@ -318,6 +411,43 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
     expect(h.adapter.sent.at(-1)?.parts[0]).toMatchObject({ type: 'text', text: expect.stringContaining('授权码') })
     h.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: 'P1=1:xyz' }] })
     await expect(outcome).resolves.toBe('allowed-once')
+  })
+
+  it('rejects a natural-language approval without the auth code', async () => {
+    const h = setup({ authCode: 'xyz' })
+    const outcome = h.bridge.onApproval(makeRequest(), h.next)
+    h.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: '批准' }] })
+    expect(h.adapter.sent.at(-1)?.parts[0]).toMatchObject({ type: 'text', text: expect.stringContaining('授权码') })
+    let settled = false
+    void outcome.then(() => { settled = true })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(settled).toBe(false)
+  })
+
+  it('accepts a natural-language approval that carries the auth code', async () => {
+    const h = setup({ authCode: 'xyz' })
+    const outcome = h.bridge.onApproval(makeRequest(), h.next)
+    h.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: '批准:xyz' }] })
+    await expect(outcome).resolves.toBe('allowed-once')
+  })
+
+  it('supports bare 1:<code> when an auth code is configured', async () => {
+    const h = setup({ authCode: 'xyz' })
+    const outcome = h.bridge.onApproval(makeRequest(), h.next)
+    h.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: '1:xyz' }] })
+    await expect(outcome).resolves.toBe('allowed-once')
+  })
+
+  it('requires the auth code for /rp as well', async () => {
+    const h = setup({ authCode: 'xyz' })
+    const outcome = h.bridge.onApproval(makeRequest(), h.next)
+    h.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: '/rp' }] })
+    let settled = false
+    void outcome.then(() => { settled = true })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    expect(settled).toBe(false)
+    h.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: '/rp:xyz' }] })
+    await expect(outcome).resolves.toBe('rejected')
   })
 
   it('accepts natural-language reject-all', async () => {

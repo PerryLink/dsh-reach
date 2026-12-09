@@ -87,9 +87,79 @@ export function renderQuestionCard(card: PendingQuestion, options: RenderCardOpt
   return `❓ P${card.number} 提问卡待处理${target}\n${lines.join('\n')}\n回复: 答案或编号（多卡请用 P${card.number}=Q1=2 指定；卡号 ${card.token}）`
 }
 
-/** Whether a text is decision-shaped (`P{n}=`, `Q{n}=`, `#token=`). */
+/**
+ * Whether a text is decision-shaped (`P{n}=`, `Q{n}=`, `#token=`, a bare
+ * `1`/`2`, `/rp`/`/rq`, or a natural-language decision). A trailing
+ * `:<auth-code>` is allowed so a missing/wrong code still reaches the
+ * authorization check instead of being forwarded to the agent as chat.
+ */
 export function isDecisionShaped(text: string): boolean {
-  return /^(?:P\d+=|Q\d+=|#[\da-f]{4,}=)/iu.test(text.trim())
+  const core = (line: string): boolean => {
+    if (/^(?:P\d+=|Q\d+=|#[\da-f]{4,}=)/iu.test(line)) return true
+    if (/^(?:[12]|yes|no)(?::\S+)?$/iu.test(line)) return true
+    if (/^\/(?:rp|rq)(?::\S+)?$/iu.test(line)) return true
+    return parseNaturalDecision(line) !== undefined
+  }
+  const line = text.trim()
+  if (core(line)) return true
+  // A trailing code we do not recognise must still reach the auth gate (and
+  // be refused there) instead of being forwarded to the agent as chat.
+  const base = line.replace(/:[^\s:]+$/u, '')
+  return base !== line && core(base)
+}
+
+/** One parsed natural-language decision («批准第2张», «全部拒绝», …). */
+export type NaturalDecision =
+  | { readonly kind: 'reject-all' }
+  | { readonly kind: 'approve-all' }
+  | { readonly kind: 'numbered'; readonly number: number; readonly approve: boolean }
+  | { readonly kind: 'approve-single' }
+
+/**
+ * Parse the rule-based natural-language decision vocabulary. The LLM fallback
+ * stays a TODO; this table is the whole accepted natural-language surface.
+ * @param text - raw reply text (already stripped of an auth-code suffix).
+ * @returns the parsed decision, or undefined for plain chat.
+ */
+export function parseNaturalDecision(text: string): NaturalDecision | undefined {
+  const lower = text.trim().toLowerCase()
+  if (/^(全部拒绝|拒绝全部|全拒|reject all|deny all)$/iu.test(lower)) return { kind: 'reject-all' }
+  if (/^(全部批准|批准全部|全部允许|approve all|allow all)$/iu.test(lower)) return { kind: 'approve-all' }
+  const numbered = /^(批准|允许|同意|拒绝|approve|allow|agree|reject|decline)\s*(?:第)?(\d+)\s*(?:张|个|卡)?$/iu.exec(lower)
+  if (numbered) {
+    return {
+      kind: 'numbered',
+      number: Number(numbered[2]),
+      approve: /^(批准|允许|同意|approve|allow|agree)$/iu.test(numbered[1] ?? ''),
+    }
+  }
+  if (/^(批准|允许|同意|approve|allow|agree)$/iu.test(lower)) return { kind: 'approve-single' }
+  return undefined
+}
+
+/** Result of the single auth-code gate every decision entry point passes through. */
+export interface VerifiedDecision {
+  readonly ok: boolean
+  /** Text with a valid `:<auth-code>` suffix removed (unchanged when no code is configured). */
+  readonly text: string
+}
+
+/**
+ * Apply the optional decision auth code (`authCode` config, `''` = off).
+ * Every decision entry point — natural language, `/rp`, `/rq`, bare `1`/`2`,
+ * `P{n}=`, and `#token=` — calls this first, so a configured code cannot be
+ * bypassed by choosing a different reply shape.
+ * @param text - raw reply text.
+ * @param authCode - configured code; empty disables the check.
+ * @returns whether the reply may be acted on, plus the text to parse.
+ */
+export function verifyDecisionAuth(text: string, authCode: string): VerifiedDecision {
+  const code = authCode.trim()
+  const line = text.trim()
+  if (!code) return { ok: true, text: line }
+  const suffix = `:${code}`
+  if (!line.endsWith(suffix)) return { ok: false, text: line }
+  return { ok: true, text: line.slice(0, -suffix.length).trim() }
 }
 
 /** A parsed decision reply. */
@@ -100,9 +170,17 @@ export type DecisionReply =
   | { readonly kind: 'by-number'; readonly number: number; readonly question: boolean; readonly value: string }
   | { readonly kind: 'bare'; readonly value: string }
 
-/** Parse a decision reply line. */
-export function parseDecisionReply(text: string): DecisionReply | undefined {
-  const line = text.trim()
+/**
+ * Parse a decision reply line.
+ * @param text - reply text.
+ * @param authCode - optional configured code; when set, the reply must carry
+ *   a `:<code>` suffix (so a bare `1` or `P1=1` is not parseable on its own).
+ * @returns the parsed reply, or undefined when it is not a decision.
+ */
+export function parseDecisionReply(text: string, authCode = ''): DecisionReply | undefined {
+  const verified = verifyDecisionAuth(text, authCode)
+  if (!verified.ok) return undefined
+  const line = verified.text
   if (/^\/rp$/iu.test(line)) return { kind: 'rp' }
   if (/^\/rq$/iu.test(line)) return { kind: 'rq' }
   const tokenMatch = /^#([\da-f]{4,})=(.+)$/iu.exec(line)

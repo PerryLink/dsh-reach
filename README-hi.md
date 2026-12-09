@@ -9,7 +9,7 @@
 
 # dsh-reach
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-05).
 
 [English](README.md) · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -32,7 +32,7 @@ dsh plugin --profile <name> add dsh-reach
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) के लिए मल्टी-चैनल निर्णय व रिमोट-कंट्रोल ब्रिज: किसी भी वर्कस्पेस के अनुमोदन/प्रश्न कार्ड को IM चैनलों (WeChat iLink, Telegram, Feishu — साथ ही QQ/DingTalk/WeCom v2 फाउंडेशन) पर भेजता है और चैट से उत्तर देना संभव बनाता है — साथ में सेशन कंसोल, प्रति-चैनल सुरक्षा और एक खुली पुश सेवा।
 
-> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.23); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
+> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.29); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
 > डिज़ाइन योजना, प्रतिस्पर्धी शोध, आधिकारिक कॉन्ट्रैक्ट सत्यापन और चरणबद्ध रोडमैप
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md) में हैं।
 
@@ -87,7 +87,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4 (GitHub tag)। peer रेंज `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; dev/test pins जान-बूझकर प्रकाशित `0.1.7-rc.2` लाइन पर हैं — यही वह face है जिसे `typecheck:ci` रूलर मापता है (`typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। 2026-12-05 को पूर्ण gate chain के साथ सत्यापित; bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
+| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4** (GitHub tag; 2026-12-05 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.4.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.2.3-alpha.4` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -97,8 +97,12 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 ```
 
 - किसी भी वर्कस्पेस के निर्णय कार्ड WeChat पर स्थिर क्रमांकन के साथ भेजे जाते हैं; `1`/`2`, `P1=1 P2=2` या `/rp` `/rq` से उत्तर दें।
-- Fail-closed सुरक्षा: पहला प्रेषक owner बनता है; खाली सूची सभी को अस्वीकार करती है।
+- Fail-closed सुरक्षा: डिफ़ॉल्ट रूप से कोई अधिकृत नहीं है। owner केवल allowlist से बनता है, या खाली सूची में log/सेटिंग्स में दिखने वाला एक-बार उपयोग होने वाला pairing code भेजकर; पहला प्रेषक अब owner नहीं बनता। अज्ञात प्रेषक केवल ऑडिट होते हैं और agent तक नहीं पहुँचते या कार्ड का उत्तर नहीं दे सकते।
 - सेशन कंसोल (`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model /perm /history /stop /next`) और सेटिंग्स टैब।
+
+### प्रेषक पहचान और समूह चैट
+
+Telegram, Feishu, QQ, DingTalk और WeCom में `sender` **चैट/वार्तालाप id** है, व्यक्तिगत सदस्य id नहीं। समूह में सभी सदस्य एक ही पहचान साझा करते हैं: यदि कोई समूह allowlist/paired है तो उसका कोई भी सदस्य कार्ड approve/reject कर सकता है और सेशन चला सकता है। allowlist प्रति-चैट रखें और केवल भरोसेमंद समूह जोड़ें। WeChat iLink सीधी चैट उपयोगकर्ता की अपनी id का उपयोग करती है।
 
 ### उदाहरण
 
@@ -150,9 +154,9 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 | `textChunkLimit` | `4000` | लंबे उत्तर का प्रति-संदेश खंड सीमा (अक्षर) |
 | `silent` | `false` | केवल अंतिम उत्तर, चरण-दर-चरण स्ट्रीमिंग नहीं |
 | `cwd` | `''` | नए IM सेशन के लिए डिफ़ॉल्ट कार्य निर्देशिका |
-| `authCode` | `''` | Shared secret the IM side must present before a message is accepted |
+| `authCode` | `''` | वैकल्पिक निर्णय कोड: हर approval/question उत्तर (`1`, `P1=1`, `/rp`, सामान्य भाषा…) के अंत में `:<code>` आवश्यक |
 | `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
-| `pushToken` | `''` | Token for the open push service (`reach_send` HTTP surface) |
+| `pushToken` | `''` | `POST /reach/api/push` का Bearer token; खाली होने पर **HTTP route बंद** (in-process `ctx.reachPush` सेवा उपलब्ध रहती है) |
 | `telegramToken` | `''` | Telegram bot token for the Telegram channel |
 
 ## Development
@@ -170,14 +174,14 @@ pnpm run check:readmes && pnpm pack
 
 ## Interoperability with other DSH plugins
 
-**DSH `0.2.0-rc.2`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
+**DSH `0.2.3-alpha.4`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
 
 यह प्लगइन अन्य प्लगइनों में **हस्तक्षेप नहीं करता**, उन उच्च-स्टार प्लगइनों सहित जो व्यापक रूप से इंस्टॉल हैं:
 
 - **कोई टूल-नाम टकराव नहीं।** सभी टूल नेमस्पेस युक्त हैं; कोई भी ऐसा नंगा नाम नहीं लेता जो पहले से किसी अंतर्निहित टूल या अन्य प्लगइन का हो।
 - **कोई सर्विस-की टकराव नहीं।** यह केवल `reach`, `reachChannels`, `reachPush` प्रदान करता है; यह key न अंतर्निहित सीम है और न किसी सर्वे किए गए उच्च-स्टार प्लगइन द्वारा प्रदान की जाती है।
 - **कोई स्लॉट टकराव नहीं।** यह कोई क्लाइंट slot key पंजीकृत नहीं करता, इसलिए `shadows-shipped-ui` सीट के लिए प्रतिस्पर्धा नहीं करता।
-- **कोई HTTP रूट टकराव नहीं।** यह कोई `webServer` प्रीफ़िक्स पंजीकृत नहीं करता।
+- **एक स्पष्ट HTTP route।** `POST /reach/api/push` केवल तभी पंजीकृत होता है जब `pushToken` खाली न हो; यह केवल loopback स्वीकार करता है, सही Bearer मांगता है और body को 64 KiB तक सीमित करता है। डिफ़ॉल्ट खाली `pushToken` पर कोई route पंजीकृत नहीं होता।
 - **कोई patch-लेयर टकराव नहीं।** बंडल patch केवल अपनी पंक्ति `insert` करता है; कभी किसी अंतर्निहित पंक्ति का `config` ओवरराइड नहीं करता।
 - **कोई वैश्विक परिवर्तन नहीं।** यह प्रोटोटाइप नहीं बदलता, `process.env` नहीं लिखता, और वैश्विक fetch dispatcher प्रतिस्थापित नहीं करता।
 

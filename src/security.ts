@@ -2,12 +2,15 @@
  * Per-channel security for `dsh-reach`: owner pairing, fail-closed sender
  * allowlists, and a bounded audit tail.
  *
- * Defaults: empty allowlist denies everyone (fail-closed); the first sender
- * the operator pairs becomes the owner; unknown senders are audited and,
- * unless `denyUnauthorized`, receive one friendly notice.
+ * Defaults: empty allowlist denies everyone (fail-closed); an owner is only
+ * produced from the allowlist, or — while the allowlist is empty — by
+ * presenting the one-time pairing code printed to the plugin log and the
+ * settings page. The first sender alone never becomes the owner.
  */
 
-/** One audit entry (bounded tail, persisted through the settings namespace). */
+import crypto from 'node:crypto'
+
+/** One audit entry (bounded tail, in-memory runtime state). */
 export interface AuditEntry {
   readonly at: string
   readonly kind: 'inbound' | 'command' | 'decision' | 'auth' | 'ignored'
@@ -15,31 +18,135 @@ export interface AuditEntry {
   readonly detail: string
 }
 
-/** Owner/allowlist state (persisted through the settings namespace). */
+/** Owner/allowlist state (persisted under `$DSH_HOME/dsh-reach/security.json`). */
 export interface SecurityState {
   readonly owner: string | undefined
   readonly allowFrom: readonly string[]
+  /** One-time bootstrap code, present only while there is no owner and no allowlist entry. */
+  readonly pairingCode?: string
 }
 
 export const AUDIT_TAIL_LIMIT = 200
 
-/** Assert a sender is authorized: owner, allowlisted, or (bootstrap) first sender. */
+/** The empty, fail-closed state. */
+export function emptySecurity(): SecurityState {
+  return { owner: undefined, allowFrom: [] }
+}
+
+/** Mint a fresh one-time pairing code (8 hex chars ≈ 4 billion candidates). */
+export function generatePairingCode(): string {
+  return crypto.randomBytes(4).toString('hex')
+}
+
+/**
+ * Build the startup state from the persisted file plus the row-config
+ * allowlist. A configured allowlist is unioned into the persisted one (both
+ * are operator intent); a pairing code exists only while both the owner and
+ * the allowlist are empty.
+ * @param persisted - state loaded from disk, when present.
+ * @param configured - `allowFrom` from the resolved row config.
+ * @returns the seed state for the bridge runtime.
+ */
+export function seedSecurity(
+  persisted: SecurityState | undefined,
+  configured: readonly string[],
+): SecurityState {
+  const owner = persisted?.owner
+  const allowed = configured.map((entry) => entry.trim()).filter(Boolean)
+  const allowFrom = [...new Set([...(persisted?.allowFrom ?? []), ...allowed])]
+  if (owner !== undefined) return { owner, allowFrom }
+  return allowFrom.length === 0
+    ? { owner: undefined, allowFrom, pairingCode: persisted?.pairingCode ?? generatePairingCode() }
+    : { owner: undefined, allowFrom }
+}
+
+/** Replace the allowlist while preserving the owner (and minting a code when both stay empty). */
+export function withAllowFrom(state: SecurityState, users: readonly string[]): SecurityState {
+  const allowFrom = [...new Set(users.map((user) => user.trim()).filter(Boolean))]
+  if (state.owner !== undefined) return { owner: state.owner, allowFrom }
+  if (allowFrom.length > 0) return { owner: undefined, allowFrom }
+  return { owner: undefined, allowFrom, pairingCode: state.pairingCode ?? generatePairingCode() }
+}
+
+/** Assert a sender is authorized: owner or allowlisted. */
 export function isAuthorized(sender: string, state: SecurityState): boolean {
   return sender === state.owner || state.allowFrom.includes(sender)
 }
 
+/** One admission decision for a non-authorized sender. */
+export interface Admission {
+  readonly state: SecurityState
+  readonly authorized: boolean
+  /** Operator-facing reply (empty only when the sender was already authorized). */
+  readonly notice: string
+  /** Audit detail for this attempt. */
+  readonly audit: string
+  /** True when the inbound text itself was the credential and must not reach the agent. */
+  readonly consume: boolean
+}
+
+const UNAUTHORIZED_NOTICE = '⚠️ 未授权发送者。请先由 owner 在设置页将该用户加入白名单。'
+
 /**
- * Bootstrap pair: when no owner exists and the allowlist is empty, the first
- * inbound sender becomes the owner (QR login plus one chat message is the
- * pairing flow). Returns the updated state, or the same reference when no
- * change applies.
+ * Decide whether one inbound sender may become the owner.
+ *
+ * - already owner/allowlisted → authorized, no change;
+ * - no owner yet and the sender is on the allowlist → claims the owner role;
+ * - no owner yet, empty allowlist, and the text matches the one-time pairing
+ *   code → claims the owner role (the code is consumed);
+ * - anything else → denied, and a stranger is never promoted.
  * @param sender - inbound sender id.
+ * @param text - inbound text (may carry the pairing code).
  * @param state - current security state.
- * @returns updated state.
+ * @returns the (possibly updated) state plus the operator-facing outcome.
  */
-export function pairOwner(sender: string, state: SecurityState): SecurityState {
-  if (state.owner !== undefined) return state
-  return { owner: sender, allowFrom: state.allowFrom }
+export function admitSender(sender: string, text: string, state: SecurityState): Admission {
+  // An allowlisted sender is the designated owner candidate: the first one to
+  // speak claims the role (there is no other path to ownership but the code).
+  if (state.owner === undefined && state.allowFrom.includes(sender)) {
+    return {
+      state: { owner: sender, allowFrom: [...state.allowFrom] },
+      authorized: true,
+      notice: '✅ 已配对：你是本桥接的 owner。',
+      audit: 'paired-owner (allowlist)',
+      consume: false,
+    }
+  }
+  if (isAuthorized(sender, state)) {
+    return { state, authorized: true, notice: '', audit: 'authorized', consume: false }
+  }
+  if (state.owner !== undefined) {
+    return { state, authorized: false, notice: UNAUTHORIZED_NOTICE, audit: 'unauthorized: owner already paired', consume: true }
+  }
+  const pairingCode = state.pairingCode
+  if (state.allowFrom.length === 0 && pairingCode !== undefined) {
+    if (text === pairingCode) {
+      return {
+        state: { owner: sender, allowFrom: [...state.allowFrom] },
+        authorized: true,
+        notice: '✅ 配对成功：你是本桥接的 owner。',
+        audit: 'paired-owner (pairing code)',
+        consume: true,
+      }
+    }
+    if (text.startsWith('/')) {
+      return {
+        state,
+        authorized: false,
+        notice: '⚠️ 未配对。请先在设置页（或插件日志）读取一次性配对码，并把它作为一条消息发送给机器人。',
+        audit: 'awaiting-pairing-code',
+        consume: true,
+      }
+    }
+    return {
+      state,
+      authorized: false,
+      notice: '⚠️ 未配对。请先发送设置页（或插件日志）显示的一次性配对码；普通消息在配对前不会被处理。',
+      audit: 'awaiting-pairing-code',
+      consume: true,
+    }
+  }
+  return { state, authorized: false, notice: UNAUTHORIZED_NOTICE, audit: 'unauthorized', consume: true }
 }
 
 /** Append one entry to the bounded audit tail. */

@@ -68,6 +68,8 @@ export function ReachSettingsTab(props: ReachSettingsTabProps): ReactElement {
       row(t('phase'), `${status.phase}${status.monitorRunning ? ' · monitor running' : ''}`),
       status.accountId ? row(t('account'), status.accountId) : null,
       status.userId ? row(t('user'), status.userId) : null,
+      row(t('owner'), status.owner ?? '—'),
+      status.pairingCode ? row(t('pairingCode'), status.pairingCode) : null,
       row(t('pending'), String(status.pendingCards)),
       row(t('queue'), String(status.outboundQueue)),
       ...(status.channels ?? []).map((channel) =>

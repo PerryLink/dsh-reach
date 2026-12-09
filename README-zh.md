@@ -9,7 +9,7 @@
 
 # dsh-reach
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.1`（2026-11-22）。
+最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-05）。
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
@@ -30,7 +30,7 @@ dsh plugin --profile <name> add dsh-reach
 
 面向 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的多渠道决策与远程控制桥：把任意工作区的审批/提问卡推送到 IM 通道（微信 iLink、Telegram、飞书——另含 QQ/钉钉/企微 v2 drop-in 基座），并可在聊天中直接答复；附带会话控制台、每通道安全策略与开放推送服务。
 
-> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.23）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
+> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.29）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
 > 设计计划、竞品调研、官方契约核实与分阶段路线见
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md)。
 
@@ -89,17 +89,21 @@ dsh1024 plugin --profile web add dsh-reach
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4 tag）。peer 区间 `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.2.1-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`；dev/test 钉号**刻意留在已发布的 `0.1.7-rc.2` 线**——那正是 `typecheck:ci` 尺子所量的面（`typecheck` 尺子则经 `tsconfig.json` 的 `paths` 量 checkout 面）。已于 2026-12-05 跑完整门禁链核验；裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
+| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4**（GitHub tag；2026-12-05 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.4.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.2.3-alpha.4`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
 
 - **跨会话决策推送**：任意工作区的审批/提问卡镜像到微信（iLink/ClawBot），带稳定 `#token` 卡号与 `P{n}` 编号；回复 `1/2`、`P1=1 P2=2`、`P1=Q1=2` 或 `/rp` `/rq`——经原生 pending 瀑布应答（与 GUI 谁先回复谁生效）。
-- **安全默认 fail-closed**：首位发送者成为 owner；白名单为空拒绝所有人；陌生发送者只审计不回复。
+- **安全默认 fail-closed**：默认无人被授权。owner 只能从白名单产生；白名单为空时，首发送者必须发送插件日志/设置页显示的一次性配对码才能成为 owner——首位发送者不再自动成为 owner。陌生发送者只审计，无法触达 agent 或应答卡片。
 - **会话控制台**：`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model /perm /history /stop /next` + DSH 原生命令透传。
-- **主动推送**：`reach_send` 工具（出站文件围栏）、限流预算 + FIFO 补发、静默模式、后台完成通知。
+- **主动推送**：`reach_send` 工具（只发文本；可选 `filePath` 只做路径校验并把路径拼进文本，文件本身不上传）、限流预算 + FIFO 补发、静默模式、后台完成通知。
 - **设置页**：设置 → 插件 → IM 桥接（状态、开关、重新扫码/退出登录）。
 - **开放通道注册表**：第三方插件通过 `ctx.get('reachChannels').registerChannel({ id, adapter, priority, ownsChatId, startMonitor })` 挂载通道；路由、出站与监视器生命周期全部由桥接层托管（QQ/钉钉/企微走同一路径）。
+
+### 发送者身份与群聊
+
+Telegram、飞书、QQ、钉钉、企微里的 `sender` 是**会话/群 id**，不是成员 id。因此群聊中所有成员共享同一身份：一旦把某个群加入白名单或配对成 owner，群内任何成员都能批准/拒绝卡片并驱动会话。请按群配置白名单，只加入你可信任全部成员的群。微信 iLink 私聊使用用户自己的 id。
 
 ### 示例
 
@@ -159,13 +163,13 @@ profile 行支持以下键（Schemastery 校验，非法值加载期响亮失败
 | `silent` | `false` | 静默模式：只发最终回复 |
 | `cwd` | `''` | 新 IM 会话默认工作目录（'' = 宿主 cwd） |
 | `baseUrl` / `cdnBaseUrl` / `botType` | iLink 默认 | 微信网关 / 媒体 CDN / bot 类型 |
-| `allowFrom` | `[]` | 发送者白名单（空 = 全部拒绝；首位发送者 = owner） |
+| `allowFrom` | `[]` | 发送者白名单，启动时与持久化列表合并（空 = 需要一次性配对码） |
 | `queueMode` | `queue` | 繁忙投递：`queue` 排队 / `steer` 插话 |
 | `maxQueue` / `sendBudget` / `windowSec` | `50` / `10` / `60` | 排队上限、窗口发送预算、窗口秒数 |
 | `denyUnauthorized` | `false` | 未授权发送者：静默忽略（true）或友好提示（false） |
-| `authCode` | `''` | Shared secret the IM side must present before a message is accepted |
+| `authCode` | `''` | 可选决策码：所有审批/提问回复（`1`、`P1=1`、`/rp`、自然语言…）末尾必须带 `:<code>` |
 | `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
-| `pushToken` | `''` | Token for the open push service (`reach_send` HTTP surface) |
+| `pushToken` | `''` | `POST /reach/api/push` 的 Bearer token；为空时**禁用该 HTTP 路由**（进程内 `ctx.reachPush` 服务仍可用） |
 | `telegramToken` | `''` | Telegram bot token for the Telegram channel |
 
 ## Development
@@ -183,14 +187,14 @@ pnpm run check:readmes && pnpm pack
 
 ## Interoperability with other DSH plugins
 
-已对照 **DSH `0.2.0-rc.2`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
+已对照 **DSH `0.2.3-alpha.4`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 
 - **无工具名冲突。** 所有工具都带命名空间，不占用任何已被内置工具或其他插件持有的裸名。
 - **无服务键冲突。** 只提供 `reach`, `reachChannels`, `reachPush`；该键既不是内置 seam，也没有被任何已调研的高星插件提供。
 - **无 slot 冲突。** 不注册客户端 slot key，因此不参与 `shadows-shipped-ui` 座位争抢。
-- **无 HTTP 路由冲突。** 不注册任何 `webServer` 前缀。
+- **仅一条显式 HTTP 路由。** 只有 `pushToken` 非空时才注册 `POST /reach/api/push`；仅接受 loopback 来源、校验 Bearer token、请求体上限 64 KiB。默认空 `pushToken` 时完全不注册路由。
 - **无 patch 层冲突。** 组合包 patch 只 `insert` 自己那一行，从不覆写内置行的 `config`。
 - **无全局改写。** 不改原型、不改写 `process.env`、不替换全局 fetch dispatcher。
 

@@ -1,6 +1,6 @@
 /** Dictionary namespace for the reach settings tab (en/zh). */
 
-export type ReachLocaleKey = 'tab' | 'title' | 'phase' | 'account' | 'user' | 'pending' | 'queue' | 'silent' | 'crossSession' | 'taskEvents' | 'queueMode' | 'allowFrom' | 'scan' | 'logout' | 'save' | 'queueLabel' | 'steerLabel' | 'hint'
+export type ReachLocaleKey = 'tab' | 'title' | 'phase' | 'account' | 'user' | 'pending' | 'queue' | 'silent' | 'crossSession' | 'taskEvents' | 'queueMode' | 'allowFrom' | 'owner' | 'pairingCode' | 'scan' | 'logout' | 'save' | 'queueLabel' | 'steerLabel' | 'hint'
 
 export const en: Record<ReachLocaleKey, string> = {
   tab: 'IM Bridge',
@@ -15,6 +15,8 @@ export const en: Record<ReachLocaleKey, string> = {
   taskEvents: 'Background completion notices',
   queueMode: 'Busy delivery',
   allowFrom: 'Allowlist (comma-separated user ids)',
+  owner: 'Paired owner',
+  pairingCode: 'One-time pairing code (send it from the first IM chat)',
   scan: 'Re-scan QR',
   logout: 'Log out',
   save: 'Save',
@@ -36,6 +38,8 @@ export const zh: Record<ReachLocaleKey, string> = {
   taskEvents: '后台完成通知',
   queueMode: '繁忙投递',
   allowFrom: '白名单（逗号分隔的用户 id）',
+  owner: '已配对 owner',
+  pairingCode: '一次性配对码（由首个 IM 聊天发送）',
   scan: '重新扫码',
   logout: '退出登录',
   save: '保存',

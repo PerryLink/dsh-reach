@@ -45,6 +45,8 @@ import { SessionId } from '@deepseek-ai/dsh-session'
 import type { ChannelAdapter, ChannelStatus, InboundMessage } from './channel.ts'
 import type { ChannelRegistration, ChannelRegistry } from './registry.ts'
 import {
+  isDecisionShaped,
+  parseNaturalDecision,
   parseDecisionReply,
   rejectAllApprovals,
   rejectAllQuestions,
@@ -53,14 +55,26 @@ import {
   resolveApprovalValue,
   resolveQuestionValue,
   shortToken,
+  verifyDecisionAuth,
   type PendingApproval,
   type PendingCard,
   type PendingQuestion,
 } from './decision.ts'
-import { appendAudit, isAuthorized, pairOwner, type AuditEntry, type SecurityState } from './security.ts'
+import {
+  admitSender,
+  appendAudit,
+  emptySecurity,
+  isAuthorized,
+  withAllowFrom,
+  type AuditEntry,
+  type SecurityState,
+} from './security.ts'
 import type { ResolvedConfig } from './config.ts'
 
-/** Persisted runtime state (settings namespace `reach-runtime`). */
+/**
+ * Runtime state. Only `security` (owner/allowlist) is persisted to disk; every
+ * other field is in-memory and resets with the process.
+ */
 export interface ReachRuntimeState {
   readonly security: SecurityState | undefined
   readonly chatSessions: Record<string, string> | undefined
@@ -164,7 +178,7 @@ export class Bridge {
   }
 
   private authorizedUsers(): string[] {
-    const security = this.state().security ?? { owner: undefined, allowFrom: [] }
+    const security = this.state().security ?? emptySecurity()
     const users = new Set<string>(security.allowFrom)
     if (security.owner) users.add(security.owner)
     return [...users]
@@ -199,7 +213,7 @@ export class Bridge {
 
   /** Whether one sender is currently authorized (owner or allowlisted). */
   isAuthorized(user: string): boolean {
-    return isAuthorized(user, this.state().security ?? { owner: undefined, allowFrom: [] })
+    return isAuthorized(user, this.state().security ?? emptySecurity())
   }
 
   /** Number of agents currently running a turn (busy-digest driver). */
@@ -257,8 +271,12 @@ export class Bridge {
 
   /** Replace the sender allowlist (settings page write path). */
   patchSecurity(users: readonly string[]): void {
-    const security = this.state().security ?? { owner: undefined, allowFrom: [] }
-    this.persist({ security: { owner: security.owner, allowFrom: [...users] } })
+    const security = this.state().security ?? emptySecurity()
+    const next = withAllowFrom(security, users)
+    if (next.owner === undefined && next.allowFrom.length === 0 && next.pairingCode !== undefined) {
+      this.deps.log(`pairing required — send this one-time code from the first IM chat: ${next.pairingCode}`)
+    }
+    this.persist({ security: next })
   }
 
   // ── Console data accessors (Phase 2 command surface) ─────────────────────
@@ -489,7 +507,10 @@ export class Bridge {
     const text = card.kind === 'approval'
       ? renderApprovalCard(card, label)
       : renderQuestionCard(card, label)
-    void this.sendText(user, text)
+    const authHint = this.deps.config.authCode
+      ? `\n🔑 已启用授权码：回复末尾追加 :<授权码>（例：1:<授权码>）。`
+      : ''
+    void this.sendText(user, `${text}${authHint}`)
   }
 
   // ── Inbound ─────────────────────────────────────────────────────────────
@@ -497,36 +518,58 @@ export class Bridge {
   /** Handle one normalized inbound message. */
   handleInbound(message: InboundMessage): void {
     const sender = message.sender
-    const security = pairOwner(sender, this.state().security ?? { owner: undefined, allowFrom: [] })
-    if (!isAuthorized(sender, security)) {
-      this.persist({ security, audit: appendAudit(this.state().audit ?? [], { at: new Date().toISOString(), kind: 'ignored', sender, detail: 'unauthorized' }) })
-      if (!this.deps.config.denyUnauthorized) {
-        void this.sendText(sender, '⚠️ 未授权发送者。请先由 owner 在设置页将该用户加入白名单。')
-      }
-      return
-    }
-    this.persist({ security, audit: appendAudit(this.state().audit ?? [], { at: new Date().toISOString(), kind: 'inbound', sender, detail: message.parts.map((part) => part.type).join(',') }) })
-
     const textPart = message.parts.find((part): part is Extract<(typeof message.parts)[number], { type: 'text' }> => part.type === 'text')
     const text = textPart?.text ?? ''
+
+    // Fail-closed admission. An owner is only produced from the allowlist, or
+    // (while the allowlist is empty) by presenting the one-time pairing code;
+    // the first sender alone never becomes the owner.
+    const current = this.state().security ?? emptySecurity()
+    const admission = admitSender(sender, text.trim(), current)
+    if (admission.state !== current) this.persist({ security: admission.state })
+    if (!admission.authorized) {
+      this.persist({
+        audit: appendAudit(this.state().audit ?? [], {
+          at: new Date().toISOString(),
+          kind: 'ignored',
+          sender,
+          detail: admission.audit,
+        }),
+      })
+      if (!this.deps.config.denyUnauthorized) void this.sendText(sender, admission.notice)
+      return
+    }
+    if (admission.notice) {
+      this.persist({
+        audit: appendAudit(this.state().audit ?? [], {
+          at: new Date().toISOString(),
+          kind: 'auth',
+          sender,
+          detail: admission.audit,
+        }),
+      })
+      void this.sendText(sender, admission.notice)
+      // The pairing code itself is the credential; never forward it to the agent.
+      if (admission.consume) return
+    }
+    this.persist({ audit: appendAudit(this.state().audit ?? [], { at: new Date().toISOString(), kind: 'inbound', sender, detail: message.parts.map((part) => part.type).join(',') }) })
 
     // Decision capture (narrowed): only decision-shaped replies are consumed.
     const pendings = this.pendingByUser.get(sender) ?? []
     if (pendings.length > 0) {
       const trimmed = text.trim()
-      if (/^[12]$/u.test(trimmed) && pendings.length > 1) {
-        void this.sendText(sender, `⚠️ 当前有 ${pendings.length} 张卡待处理，裸回复已拦截。请用编号指定，例如 P1=1 或 P1=Q1=2（/history 可重看）。`)
-        return
-      }
-      if (this.matchNaturalDecision(sender, pendings, trimmed)) return
-      const reply = parseDecisionReply(text)
-      if (reply !== undefined) {
-        this.handleDecisionReply(sender, pendings, reply)
-        return
-      }
-      if (/^[12]$/u.test(trimmed) && pendings.length === 1) {
-        this.handleDecisionReply(sender, pendings, { kind: 'bare', value: trimmed })
-        return
+      if (isDecisionShaped(trimmed)) {
+        // Single gate for every decision shape: no code, no decision.
+        const verified = verifyDecisionAuth(trimmed, this.deps.config.authCode)
+        if (!verified.ok) {
+          void this.sendText(sender, '⚠️ 需要授权码：请在回复末尾追加 :<授权码>（例：1:<授权码> / P1=1:<授权码> / /rp:<授权码>）。')
+          return
+        }
+        if (/^[12]$/u.test(verified.text) && pendings.length > 1) {
+          void this.sendText(sender, `⚠️ 当前有 ${pendings.length} 张卡待处理，裸回复已拦截。请用编号指定，例如 P1=1 或 P1=Q1=2（/history 可重看）。`)
+          return
+        }
+        if (this.applyDecision(sender, pendings, verified.text)) return
       }
       // Non-decision text flows to the agent normally (no chat hijack).
     }
@@ -539,21 +582,19 @@ export class Bridge {
   }
 
   /**
-   * Rule-based natural-language decisions (the LLM fallback stays a TODO):
-   * 「全部拒绝」「拒绝全部」「全部批准」「批准第2张」「同意」「拒绝第3张」…
-   * Returns true when the text was consumed as a decision.
+   * Apply one already-authorized decision text: the rule-based natural
+   * language table first, then the structured `P{n}=` / `#token=` / bare /
+   * `/rp` / `/rq` parser. Returns true when the text was consumed.
    */
-  private matchNaturalDecision(sender: string, pendings: PendingCard[], text: string): boolean {
-    const lower = text.toLowerCase()
-    const rejectAll = /^(全部拒绝|拒绝全部|全拒|reject all|deny all)$/iu.test(lower)
-    if (rejectAll) {
+  private applyDecision(sender: string, pendings: PendingCard[], text: string): boolean {
+    const natural = parseNaturalDecision(text)
+    if (natural?.kind === 'reject-all') {
       const count = rejectAllApprovals(pendings) + rejectAllQuestions(pendings)
       void this.sendText(sender, `已拒绝全部 ${count} 张卡。`)
       this.persist({ audit: appendAudit(this.state().audit ?? [], { at: new Date().toISOString(), kind: 'decision', sender, detail: `nl reject-all ${count}` }) })
       return true
     }
-    const allowAll = /^(全部批准|批准全部|全部允许|approve all|allow all)$/iu.test(lower)
-    if (allowAll) {
+    if (natural?.kind === 'approve-all') {
       let count = 0
       for (const card of pendings) {
         if (card.kind === 'approval') {
@@ -564,29 +605,28 @@ export class Bridge {
       void this.sendText(sender, `已批准全部 ${count} 张权限卡。`)
       return true
     }
-    const numbered = /^(批准|允许|同意|拒绝|approve|allow|agree|reject|decline)\s*(?:第)?(\d+)\s*(?:张|个|卡)?$/iu.exec(lower)
-    if (numbered) {
-      const action = numbered[1] ?? ''
-      const number = Number(numbered[2])
-      const card = pendings.find((entry) => entry.number === number)
+    if (natural?.kind === 'numbered') {
+      const card = pendings.find((entry) => entry.number === natural.number)
       if (!card) {
-        void this.sendText(sender, `⚠️ 第 ${number} 张卡不存在或已处理。`)
+        void this.sendText(sender, `⚠️ 第 ${natural.number} 张卡不存在或已处理。`)
         return true
       }
-      const approve = /^(批准|允许|同意|approve|allow|agree)$/iu.test(action)
-      if (card.kind === 'approval') card.resolve(approve ? 'allowed-once' : 'rejected')
-      else card.resolve(approve ? { answers: [] } : undefined)
-      void this.sendText(sender, `${approve ? '✅ 已批准' : '🚫 已拒绝'} P${card.number}。`)
+      if (card.kind === 'approval') card.resolve(natural.approve ? 'allowed-once' : 'rejected')
+      else card.resolve(natural.approve ? { answers: [] } : undefined)
+      void this.sendText(sender, `${natural.approve ? '✅ 已批准' : '🚫 已拒绝'} P${card.number}。`)
       return true
     }
-    if (pendings.length === 1 && /^(批准|允许|同意|approve|allow|agree)$/iu.test(lower)) {
+    if (natural?.kind === 'approve-single' && pendings.length === 1) {
       const card = pendings[0]
       if (!card) return false
       if (card.kind === 'approval') card.resolve('allowed-once')
       void this.sendText(sender, '✅ 已批准。')
       return true
     }
-    return false
+    const reply = parseDecisionReply(text)
+    if (reply === undefined) return false
+    this.handleDecisionReply(sender, pendings, reply)
+    return true
   }
 
   private handleDecisionReply(sender: string, pendings: PendingCard[], reply: ReturnType<typeof parseDecisionReply>): void {
@@ -617,17 +657,9 @@ export class Bridge {
       void this.sendText(sender, '⚠️ 该卡片不存在或已处理。')
       return
     }
-    // Optional decision auth code: `:<code>` suffix required to take effect.
-    const authCode = this.deps.config.authCode
-    let value = reply.value
-    if (authCode) {
-      const suffix = `:${authCode}`
-      if (!value.endsWith(suffix)) {
-        void this.sendText(sender, '⚠️ 需要授权码：回复请附加 :<授权码>。')
-        return
-      }
-      value = value.slice(0, -suffix.length)
-    }
+    // The auth code was already enforced (and stripped) by the single gate in
+    // `handleInbound`; by the time a reply reaches here it is authorized.
+    const value = reply.value
     if (target.kind === 'approval') {
       const outcome = resolveApprovalValue(target, value)
       if (outcome === undefined) {

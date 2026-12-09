@@ -44,7 +44,7 @@ export interface Config {
   cdnBaseUrl?: string
   /** iLink bot type. */
   botType?: string
-  /** Sender allowlist (iLink user ids). Empty = fail-closed: no one is authorized until the owner pairs. */
+  /** Sender allowlist. Empty = fail-closed: no one is authorized until the owner pairs with the one-time code. */
   allowFrom?: string[]
   /** Busy-agent inbound behavior. */
   queueMode?: QueueMode
@@ -60,7 +60,7 @@ export interface Config {
   authCode?: string
   /** Busy-task progress digest interval in seconds (0 = off). */
   digestSec?: number
-  /** Optional bearer token for the local push API ('' = loopback-only, no token). */
+  /** Bearer token for `POST /reach/api/push`; '' disables the HTTP route (in-process service stays on). */
   pushToken?: string
   /** Optional Telegram bot token (prefer the dsh-reach/telegram-token credential). */
   telegramToken?: string

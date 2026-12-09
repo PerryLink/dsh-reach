@@ -24,7 +24,7 @@ channel registry ── reachChannels service: priority routing, monitor
 bridge (host half) ── chat↔session routing · deferred-answerer waterfall
     │   listeners (approval/request, user-questions/request) · stable card
     │   numbering · narrowed decision capture · per-user ordered outbound
-    │   queue · audit · outbound file fence · open push service · cron
+    │   queue · audit · text-only reach_send path check · open push service · cron
 adapters/{weixin, feishu, telegram, qq, dingtalk, wecom} · client
     (settings page + pairing)
 ```
@@ -39,7 +39,8 @@ pending decisions).
 
 | Feature | Service | Degradation when absent | Unload behavior |
 |---|---|---|---|
-| Runtime state persistence | `settings` | in-memory, session-scoped | effect-owned namespace registration removed |
+| Owner/allowlist persistence | (none) | `$DSH_HOME/dsh-reach/security.json` (mode 0600); owner/allowlist survive restarts, a missing file re-arms pairing | file survives unload by design |
+| Other runtime state | (none) | in-memory, session-scoped | — |
 | Config namespace `reach` | `settings` | skipped | same |
 | `reach_send` tool | `tools` | skipped | `tools.register` disposer |
 | Slash commands | `commands` | skipped (log warn) | per-command disposers |
@@ -95,14 +96,14 @@ const dispose = reach.registerChannel({
 |---|---|
 | Decision answering | `approval/request` / `user-questions/request` Cordis waterfalls (Agent-scoped, outcome vocabulary `allowed-once/rejected/cancelled/unavailable`, native `approval/asked`+`approval/decided` audit) |
 | Commands | `ctx.commands.register` (own) + `ctx.commands.execute` (native passthrough, logs `command/run`/`command/done`) |
-| Config | plugin row (Schemastery) + `ctx.settings.register('reach', schema)` namespace (secret slots redacted on wire) |
+| Config | plugin row (Schemastery); `authCode`/`pushToken`/`telegramToken` are plaintext config keys (no secret slots) |
 | Credentials | `ctx.credentials` branded keys `credentialKey('dsh-reach', <id>)` |
 | Inbound messages | `agent.followup(createUserMessage({source:{kind:'dsh-reach'}}))` (idle) / `agent.inject` (busy) |
 | Outbound events | `session/event` (`turn/end`, `assistant/message`, ...), `agent/error` |
 | Tools | `defineTool` (`reach_send` etc.) |
 | Channel prompt | `ctx.systemPrompt.context({name, order, text})` |
 | Status projection | `ctx.sessionProjections` registration |
-| HTTP routes | `ctx.webServer.register` (QR/status/push endpoints) |
+| HTTP routes | `ctx.webServer.register` (`POST /reach/api/push`, only when `pushToken` is non-empty) |
 | Packaging | `dsh.bundle.patch → ./cordis.patch.yml`, profile composer |
 
 ## Rules
