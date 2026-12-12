@@ -28,7 +28,7 @@ dsh plugin --profile <name> add dsh-reach
 
 Puente multicanal de decisiones y control remoto para [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): envía las tarjetas de aprobación/pregunta de cualquier espacio de trabajo a canales IM (WeChat iLink, Telegram, Feishu — más las bases v2 de QQ/DingTalk/WeCom) y permite responderlas desde el chat, con consola de sesión, seguridad por canal y un servicio abierto de notificaciones.
 
-> **Estado: Fases 1–3 completas (canales WeChat + Telegram + Feishu, v0.1.29); bases de canales v2 (QQ/DingTalk/WeCom) sobre el registro abierto `reachChannels`.**
+> **Estado: Fases 1–3 completas (canales WeChat + Telegram + Feishu, v0.1.30); bases de canales v2 (QQ/DingTalk/WeCom) sobre el registro abierto `reachChannels`.**
 > El plan de diseño, la investigación de la competencia, la verificación de
 > contratos oficiales y la hoja de ruta están en
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -84,7 +84,7 @@ Este plugin forma parte de la [familia de plugins DSH](https://github.com/PerryL
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4** (tag de GitHub; verificado el 2026-12-05). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0`, y los pines de dev/test son `0.2.3-alpha.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
+| Harness | DeepSeek Harness **dsh-v0.3.0-alpha.1 (tag de GitHub; verificado el 2026-12-12). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.0-0 <0.4.0-0` / `>=0.2.0-0 <0.4.0-0`, y los pines de dev/test son `0.2.3-alpha.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
