@@ -6,6 +6,8 @@
 
 # dsh-reach
 
+Current version `0.1.33`.
+
 **Multi-channel decision & remote-control bridge for DeepSeek Harness (DSH).**
 
 Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations) and answers them from chat, with a session console, per-channel security, and an open push service.

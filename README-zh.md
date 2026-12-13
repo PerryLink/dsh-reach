@@ -8,6 +8,8 @@
 
 # dsh-reach
 
+当前版本 `0.1.33`。
+
 最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-13）。
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
