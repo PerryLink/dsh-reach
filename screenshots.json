@@ -1,14 +1,71 @@
 [
   {
-    "path": "docs/assets/dsh-reach-hero.png",
+    "path": "docs/assets/dsh-reach-hero-real.png",
     "kind": "hero",
-    "alt": "dsh-reach terminal output",
-    "caption": "Real dsh-reach test run; 105 tests passed."
+    "alt": "Real screenshot of the DSH Web UI: the Plugins page -> dsh-reach bundle page, showing its live component row (Components 1 total · 1 running, dsh-reach 0.1.31, Running, source link and current version)",
+    "caption": "Real screenshot of the DSH Web UI: the Plugins page → Installed plugins → dsh-reach, with the plugin's live component row (1440×900, dsh-v0.3.0-rc.1, captured 2026-12-13).",
+    "real": true,
+    "illustrative": false,
+    "capturedAt": "2026-12-13",
+    "dshVersion": "dsh-v0.3.0-rc.1",
+    "viewport": "1440x900",
+    "sha256": "90d2d9c2d78310c83c1b601e9d2e4edea481d13a93a241f1dcc9a6b85f5b5557",
+    "command": "DSH_HOME=<isolated profile> dsh plugin --profile web add <repo> && DSH_HOME=<isolated profile> dsh web --no-open --port 3164",
+    "selector": "[data-plugin-package=\"dsh-reach\"] -> bundle page -> Components block",
+    "notes": "The plugin-registered Settings → IM Bridge section (settings.section, id reach) renders empty on dsh-v0.3.0-rc.1 because its client entry crashes; capture.json records the blocker and the console evidence. This hero shows the reachable real surface instead: the plugin's live host component on the Plugins page."
   },
   {
     "path": "docs/assets/dsh-reach-demo.gif",
     "kind": "demo",
     "alt": "Animated dsh-reach terminal session",
-    "caption": "The same run, assembled line by line."
+    "caption": "Illustrative mockup: frames assembled from a real run in this repository.",
+    "real": false,
+    "illustrative": true,
+    "notes": "Synthetic animation rendered from real command output; it is not a screenshot. The hero PNG above is a real DSH Web UI screenshot."
+  },
+  {
+    "path": "docs/assets/dsh-reach-hero.png",
+    "kind": "hero",
+    "alt": "Archived synthetic dsh-reach hero",
+    "caption": "Superseded synthetic hero, kept for history; the READMEs reference the real screenshot instead.",
+    "real": false,
+    "illustrative": true,
+    "retired": true
+  },
+  {
+    "path": "docs/assets/dsh-reach-hero-zh-light.webp",
+    "kind": "hero",
+    "alt": "Archived synthetic dsh-reach banner (zh, light)",
+    "caption": "Superseded synthetic hero, kept for history; the READMEs reference the real screenshot instead.",
+    "real": false,
+    "illustrative": true,
+    "retired": true
+  },
+  {
+    "path": "docs/assets/dsh-reach-hero-zh-dark.webp",
+    "kind": "hero",
+    "alt": "Archived synthetic dsh-reach banner (zh, dark)",
+    "caption": "Superseded synthetic hero, kept for history; the READMEs reference the real screenshot instead.",
+    "real": false,
+    "illustrative": true,
+    "retired": true
+  },
+  {
+    "path": "docs/assets/dsh-reach-hero-en-light.webp",
+    "kind": "hero",
+    "alt": "Archived synthetic dsh-reach banner (en, light)",
+    "caption": "Superseded synthetic hero, kept for history; the READMEs reference the real screenshot instead.",
+    "real": false,
+    "illustrative": true,
+    "retired": true
+  },
+  {
+    "path": "docs/assets/dsh-reach-hero-en-dark.webp",
+    "kind": "hero",
+    "alt": "Archived synthetic dsh-reach banner (en, dark)",
+    "caption": "Superseded synthetic hero, kept for history; the READMEs reference the real screenshot instead.",
+    "real": false,
+    "illustrative": true,
+    "retired": true
   }
 ]

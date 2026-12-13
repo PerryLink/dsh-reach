@@ -1,11 +1,10 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-reach-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-reach-hero-zh-light.webp" width="100%" alt="dsh-reach：任意 DSH 工作区的审批卡推送到微信 iLink 聊天，回复 1 后以 allowed-once 解决，路由轨道上有六个通道注册">
-</picture>
+  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="DSH Web UI 真实截图：dsh-reach 在「插件」页的已安装组件（Components 1/1 running，当前版本 0.1.32）">
 
 </div>
+
+*DSH Web UI 真实截图：「插件」页 → 已安装插件 → dsh-reach 详情页的组件行（Components 1 total · 1 running，dsh-reach 0.1.32；1440×900，dsh-v0.3.0-rc.1，采集于 2026-12-13）。本宿主线上，插件注册的「设置 → IM 桥接」页当前渲染为空——具体阻塞记录在 [`capture.json`](capture.json)。*
 
 # dsh-reach
 
@@ -30,7 +29,7 @@ dsh plugin --profile <name> add dsh-reach
 
 面向 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的多渠道决策与远程控制桥：把任意工作区的审批/提问卡推送到 IM 通道（微信 iLink、Telegram、飞书——另含 QQ/钉钉/企微 v2 drop-in 基座），并可在聊天中直接答复；附带会话控制台、每通道安全策略与开放推送服务。
 
-> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.31）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
+> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.32）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
 > 设计计划、竞品调研、官方契约核实与分阶段路线见
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md)。
 
@@ -109,7 +108,7 @@ Telegram、飞书、QQ、钉钉、企微里的 `sender` 是**会话/群 id**，�
 
 ![dsh-reach 真实终端运行](docs/assets/dsh-reach-demo.gif)
 
-*本仓库一次真实运行的动图回放。*
+*示意动图（Illustrative mockup）：由本仓库真实命令输出程序化拼帧生成，不是真实截图；上方 hero PNG 为 DSH Web UI 真实截图。*
 
 以下为插件真实入口；安装后调用一个即可。
 

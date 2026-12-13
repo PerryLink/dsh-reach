@@ -1,11 +1,10 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-reach-hero-en-dark.webp">
-  <img src="docs/assets/dsh-reach-hero-en-light.webp" width="100%" alt="dsh-reach: किसी भी DSH वर्कस्पेस का अनुमति कार्ड WeChat iLink चैट तक पहुँचाया गया, 1 से उत्तर दिया गया और allowed-once के रूप में हल हुआ, रूटिंग रेल पर छह चैनल पंजीकरण">
-</picture>
+  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="DSH वेब UI का असली स्क्रीनशॉट: प्लगइन पेज पर dsh-reach का इंस्टॉल किया गया कंपोनेंट (Components 1/1 running, वर्तमान संस्करण 0.1.32)">
 
 </div>
+
+*DSH वेब UI का असली स्क्रीनशॉट: Plugins → Installed plugins → dsh-reach बंडल पेज, जिसमें प्लगइन की लाइव कंपोनेंट पंक्ति दिख रही है (Components 1 total · 1 running, dsh-reach 0.1.32; 1440×900, dsh-v0.3.0-rc.1, 2026-12-13 को कैप्चर किया गया)। इस होस्ट लाइन पर प्लगइन द्वारा रजिस्टर किया गया Settings → IM Bridge सेक्शन खाली रेंडर होता है — दर्ज ब्लॉकर [`capture.json`](capture.json) में है।*
 
 # dsh-reach
 
@@ -32,7 +31,7 @@ dsh plugin --profile <name> add dsh-reach
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) के लिए मल्टी-चैनल निर्णय व रिमोट-कंट्रोल ब्रिज: किसी भी वर्कस्पेस के अनुमोदन/प्रश्न कार्ड को IM चैनलों (WeChat iLink, Telegram, Feishu — साथ ही QQ/DingTalk/WeCom v2 फाउंडेशन) पर भेजता है और चैट से उत्तर देना संभव बनाता है — साथ में सेशन कंसोल, प्रति-चैनल सुरक्षा और एक खुली पुश सेवा।
 
-> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.31); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
+> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.32); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
 > डिज़ाइन योजना, प्रतिस्पर्धी शोध, आधिकारिक कॉन्ट्रैक्ट सत्यापन और चरणबद्ध रोडमैप
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md) में हैं।
 
@@ -44,7 +43,7 @@ dsh plugin --profile <name> add dsh-reach
 
 ![dsh-reach का असली टर्मिनल रन](docs/assets/dsh-reach-demo.gif)
 
-*इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
+*इलस्ट्रेटिव मॉकअप (Illustrative mockup): इस रिपॉज़िटरी के असली कमांड आउटपुट से प्रोग्रामेटिक रूप से जोड़े गए फ़्रेम — यह स्क्रीनशॉट नहीं है। ऊपर का हीरो PNG DSH वेब UI का असली स्क्रीनशॉट है।*
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add dsh-reach

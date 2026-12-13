@@ -1,9 +1,8 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-reach-hero-en-dark.webp">
-  <img src="docs/assets/dsh-reach-hero-en-light.webp" width="100%" alt="dsh-reach: a permission card from any DSH workspace delivered to WeChat iLink chat, answered with 1, and resolved as allowed-once, with six channel registrations on the routing rail">
-</picture>
+  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="Real DSH Web UI screenshot: the dsh-reach installed component on the Plugins page (Components 1/1 running, current version 0.1.32)">
+
+*Real DSH Web UI screenshot: the Plugins page → Installed plugins → dsh-reach bundle page, showing the plugin's live component row (Components 1 total · 1 running, dsh-reach 0.1.32; 1440×900, dsh-v0.3.0-rc.1, captured 2026-12-13). The plugin-registered Settings → IM Bridge section currently renders empty on this host line — the recorded blocker is in [`capture.json`](capture.json).*
 
 # dsh-reach
 
@@ -50,7 +49,7 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 [![npm downloads](https://img.shields.io/npm/dm/dsh-reach)](https://www.npmjs.com/package/dsh-reach)
 [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-reach?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-reach?ref=badge)
 
-> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.31); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
+> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.32); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
 > The design plan, competitor research, official contract verification, and
 > phased roadmap live in
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -95,7 +94,7 @@ Full evidence, including the host-version compatibility matrix: `dsh-plugin-supe
 
 > **Frozen on 2026-10-05. No new features.** This package still works, and it is not retired — but it no longer receives feature work. Only a genuine breakage will be fixed.
 
-**Release: v0.1.31** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
+**Release: v0.1.32** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
 
 Maintainers treat this capability as one where **the ecosystem has converged on a more widely adopted implementation**, so effort has moved elsewhere. The comparison below was measured on 2026-10-05 and is recorded so nobody has to redo it.
 
@@ -157,7 +156,7 @@ trust. WeChat iLink direct chats use the user's own id.
 
 ![dsh-reach: real terminal run](docs/assets/dsh-reach-demo.gif)
 
-*Animated replay of a real run recorded in this repository.*
+*Illustrative mockup: frames assembled programmatically from real command output in this repository — not a screenshot. The hero PNG above is a real DSH Web UI screenshot.*
 
 These are the plugin's real entry points; install once, then call one.
 

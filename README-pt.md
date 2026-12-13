@@ -1,11 +1,10 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-reach-hero-en-dark.webp">
-  <img src="docs/assets/dsh-reach-hero-en-light.webp" width="100%" alt="dsh-reach: um cartão de permissão de qualquer workspace DSH entregue ao chat do WeChat iLink, respondido com 1 e resolvido como allowed-once, com seis registros de canal no trilho de roteamento">
-</picture>
+  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="Captura real da interface web do DSH: o componente instalado do dsh-reach na página de plugins (Components 1/1 running, versão atual 0.1.32)">
 
 </div>
+
+*Captura real da interface web do DSH: página Plugins → Installed plugins → página do pacote dsh-reach, com a linha do componente ao vivo (Components 1 total · 1 running, dsh-reach 0.1.32; 1440×900, dsh-v0.3.0-rc.1, capturada em 2026-12-13). A seção Configurações → IM Bridge registrada pelo plugin é renderizada vazia nesta linha do host; o bloqueio está registrado em [`capture.json`](capture.json).*
 
 # dsh-reach
 
@@ -28,7 +27,7 @@ dsh plugin --profile <name> add dsh-reach
 
 Ponte multicanal de decisões e controle remoto para o [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): envia os cartões de aprovação/pergunta de qualquer espaço de trabalho para canais IM (WeChat iLink, Telegram, Feishu — além das bases v2 de QQ/DingTalk/WeCom) e permite respondê-los pelo chat, com console de sessão, segurança por canal e um serviço aberto de notificações.
 
-> **Status: Fases 1–3 concluídas (canais WeChat + Telegram + Feishu, v0.1.31); bases de canais v2 (QQ/DingTalk/WeCom) sobre o registro aberto `reachChannels`.**
+> **Status: Fases 1–3 concluídas (canais WeChat + Telegram + Feishu, v0.1.32); bases de canais v2 (QQ/DingTalk/WeCom) sobre o registro aberto `reachChannels`.**
 > O plano de design, a pesquisa de concorrentes, a verificação dos contratos
 > oficiais e o roteiro por fases estão em
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -41,7 +40,7 @@ Ponte multicanal de decisões e controle remoto para o [DeepSeek Harness](https:
 
 ![dsh-reach: execução real de terminal](docs/assets/dsh-reach-demo.gif)
 
-*Repetição animada de uma execução real registrada neste repositório.*
+*Maquete ilustrativa (Illustrative mockup): quadros montados programaticamente a partir da saída real de comandos deste repositório; não é uma captura de tela. O PNG de cabeçalho acima é uma captura real da interface web do DSH.*
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add dsh-reach

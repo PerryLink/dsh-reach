@@ -1,16 +1,75 @@
 {
   "schema": "dsh-capture/v1",
   "repository": "dsh-reach",
+  "kind": "real-screenshot",
+  "real": true,
+  "capturedAt": "2026-12-13",
+  "dshVersion": "dsh-v0.3.0-rc.1 (UI build 0.3.0-rc.1-bb6cdc3-dirty)",
+  "surface": "Plugins page -> Installed plugins -> dsh-reach bundle page -> Components (the plugin's live component row)",
+  "environment": {
+    "hostCheckout": "/home/yy/deepseek-harness (read-only; the CLI ran as node --import tsx/esm apps/cli/src/bin.ts)",
+    "dshHome": "fresh isolated mktemp profile under /tmp (not the user's DSH_HOME)",
+    "profile": "web",
+    "install": "DSH_HOME=<isolated> dsh plugin --profile web add /mnt/d/Projects/dsh/plugins/dsh-reach",
+    "server": "DSH_HOME=<isolated> dsh web --no-open --port 3164",
+    "browser": "Playwright Chromium headless, viewport 1440x900, deviceScaleFactor 1, --no-sandbox",
+    "network": "no model credentials configured and no prompt was sent; the frame only shows the host's plugin registry state"
+  },
+  "command": [
+    "DSH_HOME=<isolated> dsh plugin --profile web add /mnt/d/Projects/dsh/plugins/dsh-reach",
+    "DSH_HOME=<isolated> dsh web --no-open --port 3164",
+    "playwright: goto <token URL from the start log> -> sidebar Plugins",
+    "playwright: click [data-plugin-package=\"dsh-reach\"] -> scroll the page body to the \"Components\" block -> screenshot"
+  ],
   "storyboard": [
-    "$ pnpm test"
+    "goto the tokenized web URL, dismiss the first-run continuation dialogs",
+    "sidebar Plugins: the \"Installed plugins\" group lists the dsh-reach bundle with its description and enable switch",
+    "open the dsh-reach bundle page: header (Reach, v0.1.31, Uninstall, enable switch), description, bundled README",
+    "scroll the page body to the Components block: \"1 total · 1 running\", the live row \"Reach / dsh-reach / Running\", Source \"link:/mnt/.../dsh-reach\", Current version 0.1.31",
+    "screenshot the 1440x900 viewport"
   ],
-  "commands": [
-    "pnpm test"
+  "selectors": {
+    "pluginsNav": "button:has-text(\"Plugins\") in the sidebar",
+    "installedGroup": "section[data-plugin-group=\"bundles\"]",
+    "bundleCard": "[data-plugin-package=\"dsh-reach\"]",
+    "detailHeader": "body text \"Reach\" + \"v0.1.31\"",
+    "pageBody": "div.yiI2Ha_pageBody (the scrollable Plugins page body)",
+    "componentsBlock": "the leaf text node \"Components\" followed by \"1 total · 1 running\""
+  },
+  "assertions": [
+    "the Plugins page renders the dsh-reach bundle under the \"Installed plugins\" group with the real package description and the enable switch switched on",
+    "opening the bundle renders its page with the header \"Reach\" and version \"v0.1.31\", the plugin description, and the bundled README",
+    "the Components block reads \"1 total · 1 running\" and lists one live row: title Reach, module dsh-reach, status Running, enable switch on",
+    "the Source block reads \"Code source: link:/mnt/d/Projects/dsh/plugins/dsh-reach\" and \"Current version: 0.1.31\" — the locally linked capture build, which is the repo under test",
+    "the viewport is 1440x900 and the shot is 93363 bytes; no console errors and no page errors were raised during the capture"
   ],
-  "renderer": "plugins/_archive/growth/2026-10-17/asset-tools/render.mjs",
-  "size": {
-    "hero": "1280x720",
-    "gif": "960x540",
-    "gifSeconds": 4
-  }
+  "assets": {
+    "hero": "docs/assets/dsh-reach-hero-real.png",
+    "heroSize": "1440x900",
+    "heroBytes": 93363,
+    "heroSha256": "90d2d9c2d78310c83c1b601e9d2e4edea481d13a93a241f1dcc9a6b85f5b5557",
+    "superseded": [
+      "docs/assets/dsh-reach-hero-en-light.webp",
+      "docs/assets/dsh-reach-hero-en-dark.webp",
+      "docs/assets/dsh-reach-hero-zh-light.webp",
+      "docs/assets/dsh-reach-hero-zh-dark.webp",
+      "docs/assets/dsh-reach-hero.png"
+    ],
+    "note": "The superseded synthetic banners are kept in docs/assets/ as archived illustrative mockups and are no longer referenced by the READMEs."
+  },
+  "blockedSurfaces": [
+    {
+      "surface": "Settings -> IM Bridge (settings.section, id reach)",
+      "status": "blocked",
+      "reason": "the plugin's client entry crashes while rendering the registered section on dsh-v0.3.0-rc.1: ReachSettingsTab destructures props.api and calls api.status(), but the host composes component props by spreading the registration's inject face (there is no `api` wrapper), so `api` is undefined and the effect throws TypeError: Cannot read properties of undefined (reading 'status')",
+      "evidence": [
+        "host browser console: error: slot entry crashed in 'settings.section': TypeError: Cannot read properties of undefined (reading 'status') at refresh",
+        "the Settings dialog nav row \"IM Bridge\" exists and becomes aria-current=true after the click, but the options pane stays empty and no .reach-panel element is created",
+        "reproduced twice from two independent fresh isolated profiles (ports 3162 and 3164)"
+      ],
+      "impact": "users can open Settings -> IM Bridge but see an empty page; the phase/queue read-outs, the silent/cross-session/task-event switches, the busy-delivery select, the allowlist field and the Save/Re-scan QR/Log out actions of that tab are unreachable",
+      "followUp": "the fix belongs to the plugin client (src/client: pass the injected face under the expected `api` prop or read the injected members directly); the repo's docs-only asset change must not touch src/client, so it is recorded here instead"
+    }
+  ],
+  "notes": "The hero is a real framebuffer capture of the running DSH Web UI at 1440x900 (no mockup rendering, no DOM/CSS overrides). The declared settings surface (settings.section, id reach) is broken on dsh-v0.3.0-rc.1 as recorded in blockedSurfaces; the hero therefore shows the plugin's live host component on the Plugins page, which is reachable and real. Nothing in the frame is staged: the component row, the source path and the version are the host's own registry state for this isolated profile."
 }

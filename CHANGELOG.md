@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.32] - 2026-12-13
+
+### Changed
+
+- **The README hero is now a real DSH Web UI screenshot.** `docs/assets/dsh-reach-hero-real.png` is a 1440×900 screenshot captured on `dsh-v0.3.0-rc.1` (2026-12-13) from a fresh isolated profile: the Plugins page → Installed plugins → dsh-reach bundle page, scrolled to the plugin's live `Components` block (`1 total · 1 running`, row `dsh-reach` / `Running`, source path, current version). All five READMEs reference the real screenshot and label it as such; the old synthetic hero WebPs/PNG stay in `docs/assets/` but are no longer referenced. `screenshots.json` and `capture.json` now record `real: true`, the capture command, the Playwright selectors and the rendered assertions.
+- **Recorded blocker: Settings → IM Bridge is broken on `dsh-v0.3.0-rc.1`.** The plugin registers its `settings.section` (id `reach`), the nav row appears, but the section crashes while rendering (`ReachSettingsTab` reads `props.api` while the host spreads the injected face into props → `TypeError: Cannot read properties of undefined (reading 'status')`; the host logs `slot entry crashed in 'settings.section'`). The capture therefore uses the reachable Plugins-page component surface, and `capture.json` records the blocked surface with its console evidence and follow-up. No code/API change in this release.
+
 ## [0.1.29] - 2026-12-09
 
 ### Security
