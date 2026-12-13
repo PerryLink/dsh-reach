@@ -5,49 +5,55 @@
   "real": true,
   "capturedAt": "2026-12-13",
   "dshVersion": "dsh-v0.3.0-rc.1 (UI build 0.3.0-rc.1-bb6cdc3-dirty)",
-  "surface": "Plugins page -> Installed plugins -> dsh-reach bundle page -> Components (the plugin's live component row)",
+  "surface": "Settings -> IM Bridge (settings.section, id 'reach'), the plugin-registered settings page",
   "environment": {
     "hostCheckout": "/home/yy/deepseek-harness (read-only; the CLI ran as node --import tsx/esm apps/cli/src/bin.ts)",
     "dshHome": "fresh isolated mktemp profile under /tmp (not the user's DSH_HOME)",
     "profile": "web",
     "install": "DSH_HOME=<isolated> dsh plugin --profile web add /mnt/d/Projects/dsh/plugins/dsh-reach",
-    "server": "DSH_HOME=<isolated> dsh web --no-open --port 3164",
+    "server": "DSH_HOME=<isolated> dsh web --no-open --port 3187",
     "browser": "Playwright Chromium headless, viewport 1440x900, deviceScaleFactor 1, --no-sandbox",
-    "network": "no model credentials configured and no prompt was sent; the frame only shows the host's plugin registry state"
+    "network": "no model credentials configured and no prompt was sent; the frame only shows the plugin's own registered settings section and its live Remote status"
   },
   "command": [
     "DSH_HOME=<isolated> dsh plugin --profile web add /mnt/d/Projects/dsh/plugins/dsh-reach",
-    "DSH_HOME=<isolated> dsh web --no-open --port 3164",
-    "playwright: goto <token URL from the start log> -> sidebar Plugins",
-    "playwright: click [data-plugin-package=\"dsh-reach\"] -> scroll the page body to the \"Components\" block -> screenshot"
+    "DSH_HOME=<isolated> dsh web --no-open --port 3187",
+    "playwright: goto <token URL from the start log> -> dismiss the first-run overlay with Escape -> collapse the sidebar -> Account menu -> Settings",
+    "playwright: Settings nav row 'IM Bridge' (aria-current=true) -> the registered .reach-panel renders -> screenshot 1440x900",
+    "playwright: composer -> type '/' -> the command menu lists every dsh-reach command -> type 'reach' -> Enter -> the session log records command/run + command/done for 'reach'"
   ],
   "storyboard": [
-    "goto the tokenized web URL, dismiss the first-run continuation dialogs",
-    "sidebar Plugins: the \"Installed plugins\" group lists the dsh-reach bundle with its description and enable switch",
-    "open the dsh-reach bundle page: header (Reach, v0.1.31, Uninstall, enable switch), description, bundled README",
-    "scroll the page body to the Components block: \"1 total · 1 running\", the live row \"Reach / dsh-reach / Running\", Source \"link:/mnt/.../dsh-reach\", Current version 0.1.31",
-    "screenshot the 1440x900 viewport"
+    "goto the tokenized web URL and dismiss the first-run 'Get started' overlay",
+    "collapse the sidebar so the frame is about the registered settings surface (the left rail keeps the Settings entry)",
+    "Account menu -> Settings: the nav lists General, Models, Agent presets, Remote connection and the plugin's own IM Bridge row",
+    "click IM Bridge: the content pane renders the .reach-panel (title 'dsh-reach bridge', 16 rows, 3 switches, 1 select, 4 inputs, Save / Re-scan QR / Log out)",
+    "screenshot the 1440x900 viewport",
+    "separately: '/' in the composer lists the 15 plugin commands; '/reach' executes as a real command (command/run + command/done) instead of being sent to the model"
   ],
   "selectors": {
-    "pluginsNav": "button:has-text(\"Plugins\") in the sidebar",
-    "installedGroup": "section[data-plugin-group=\"bundles\"]",
-    "bundleCard": "[data-plugin-package=\"dsh-reach\"]",
-    "detailHeader": "body text \"Reach\" + \"v0.1.31\"",
-    "pageBody": "div.yiI2Ha_pageBody (the scrollable Plugins page body)",
-    "componentsBlock": "the leaf text node \"Components\" followed by \"1 total · 1 running\""
+    "accountMenu": "button[aria-label=\"Account menu\"] -> menuitem 'Settings'",
+    "settingsNav": "[role=\"dialog\"] nav button matching /IM Bridge/ (aria-current=true when selected)",
+    "sectionRoot": "[role=\"dialog\"] .reach-panel",
+    "sectionTitle": ".reach-panel h3",
+    "switches": ".reach-panel input[type=checkbox] (3)",
+    "actions": ".reach-panel button (Save, Re-scan QR, Log out)",
+    "sidebar": "button[aria-label=\"Collapse sidebar\"]",
+    "commandMenu": "composer [contenteditable] -> type '/' -> [role=\"option\"] rows"
   },
   "assertions": [
-    "the Plugins page renders the dsh-reach bundle under the \"Installed plugins\" group with the real package description and the enable switch switched on",
-    "opening the bundle renders its page with the header \"Reach\" and version \"v0.1.31\", the plugin description, and the bundled README",
-    "the Components block reads \"1 total · 1 running\" and lists one live row: title Reach, module dsh-reach, status Running, enable switch on",
-    "the Source block reads \"Code source: link:/mnt/d/Projects/dsh/plugins/dsh-reach\" and \"Current version: 0.1.31\" — the locally linked capture build, which is the repo under test",
-    "the viewport is 1440x900 and the shot is 93363 bytes; no console errors and no page errors were raised during the capture"
+    "the Settings nav row 'IM Bridge' is selected (aria-current=true) and the content pane renders .reach-panel; the page is not empty",
+    "the panel renders the live Remote status: channel phase 'logged-out', per-channel rows for weixin/telegram/feishu/qq/dingtalk/wecom, pending-card 0, outbound queue 0, plus the one-time pairing code of the fresh isolated profile",
+    "the interactive surface is present: 3 checkboxes (silent / cross-session / task events), 1 busy-delivery select, 4 inputs (allowlist text + 3 checkboxes count is separate), and the Save / Re-scan QR / Log out buttons",
+    "no console errors and no page errors were raised during the capture (the 0.1.32 run logged slot entry crashed in 'settings.section')",
+    "the '/' command menu lists the plugin commands (enter, help, history, model-status, next, notify, perm, preset, reach, session, silent, status, stop, tasks, workspace) and typing '/reach' executes it: the real session log records command/run + command/done with text 'dsh-reach bridge mounted. /help for commands.'",
+    "the viewport is 1440x900 and the shot is 92836 bytes"
   ],
   "assets": {
-    "hero": "docs/assets/dsh-reach-hero-real.png",
+    "hero": "docs/assets/dsh-reach-settings-real.png",
     "heroSize": "1440x900",
-    "heroBytes": 93363,
-    "heroSha256": "90d2d9c2d78310c83c1b601e9d2e4edea481d13a93a241f1dcc9a6b85f5b5557",
+    "heroBytes": 92836,
+    "heroSha256": "50234f452580359065c05d3606bda7d65c24610242a1ddbcae3010c542daa4e5",
+    "previousReal": "docs/assets/dsh-reach-hero-real.png",
     "superseded": [
       "docs/assets/dsh-reach-hero-en-light.webp",
       "docs/assets/dsh-reach-hero-en-dark.webp",
@@ -55,21 +61,21 @@
       "docs/assets/dsh-reach-hero-zh-dark.webp",
       "docs/assets/dsh-reach-hero.png"
     ],
-    "note": "The superseded synthetic banners are kept in docs/assets/ as archived illustrative mockups and are no longer referenced by the READMEs."
+    "note": "docs/assets/dsh-reach-hero-real.png (the 0.1.32 Plugins-page capture) stays in the repository as a previous real capture but is no longer referenced by the READMEs; the synthetic banners remain archived illustrative mockups."
   },
   "blockedSurfaces": [
     {
       "surface": "Settings -> IM Bridge (settings.section, id reach)",
-      "status": "blocked",
-      "reason": "the plugin's client entry crashes while rendering the registered section on dsh-v0.3.0-rc.1: ReachSettingsTab destructures props.api and calls api.status(), but the host composes component props by spreading the registration's inject face (there is no `api` wrapper), so `api` is undefined and the effect throws TypeError: Cannot read properties of undefined (reading 'status')",
+      "status": "resolved",
+      "resolvedAt": "2026-12-13",
+      "reason": "the plugin's client entry crashed while rendering the registered section on dsh-v0.3.0-rc.1: ReachSettingsTab destructured props.api and called api.status(), but the host composes component props by spreading the registration's inject face (there is no `api` wrapper), so `api` was undefined and the effect threw TypeError: Cannot read properties of undefined (reading 'status')",
       "evidence": [
-        "host browser console: error: slot entry crashed in 'settings.section': TypeError: Cannot read properties of undefined (reading 'status') at refresh",
-        "the Settings dialog nav row \"IM Bridge\" exists and becomes aria-current=true after the click, but the options pane stays empty and no .reach-panel element is created",
-        "reproduced twice from two independent fresh isolated profiles (ports 3162 and 3164)"
+        "0.1.32 run: host browser console error: slot entry crashed in 'settings.section': TypeError: Cannot read properties of undefined (reading 'status') at refresh; the Settings nav row 'IM Bridge' existed and became aria-current=true but the content pane stayed empty (no .reach-panel), reproduced twice from two independent fresh isolated profiles",
+        "0.1.33 run (same host line): no console errors and no page errors; clicking IM Bridge renders .reach-panel with the live status (16 rows, 3 switches, 1 select, 4 inputs, 3 action buttons) and the screenshot docs/assets/dsh-reach-settings-real.png is 1440x900"
       ],
-      "impact": "users can open Settings -> IM Bridge but see an empty page; the phase/queue read-outs, the silent/cross-session/task-event switches, the busy-delivery select, the allowlist field and the Save/Re-scan QR/Log out actions of that tab are unreachable",
-      "followUp": "the fix belongs to the plugin client (src/client: pass the injected face under the expected `api` prop or read the injected members directly); the repo's docs-only asset change must not touch src/client, so it is recorded here instead"
+      "fix": "src/client/ReachSettingsTab.tsx now resolves the injected face from either host shape (the 0.3.x spread props and the legacy `api` wrapper) and renders a visible error state instead of an empty page when neither is present; regression tests: tests/settings-tab.spec.ts and tests/settings-slot.spec.ts",
+      "followUp": "none; the slash-command regression found in the same session was fixed separately (see the 0.1.33 CHANGELOG entry and tests/commands.spec.ts)"
     }
   ],
-  "notes": "The hero is a real framebuffer capture of the running DSH Web UI at 1440x900 (no mockup rendering, no DOM/CSS overrides). The declared settings surface (settings.section, id reach) is broken on dsh-v0.3.0-rc.1 as recorded in blockedSurfaces; the hero therefore shows the plugin's live host component on the Plugins page, which is reachable and real. Nothing in the frame is staged: the component row, the source path and the version are the host's own registry state for this isolated profile."
+  "notes": "The hero is a real framebuffer capture of the running DSH Web UI at 1440x900 (no mockup rendering, no DOM/CSS overrides): Settings -> IM Bridge, the plugin-registered settings.section (id reach) on dsh-v0.3.0-rc.1 with the fixed 0.1.33 client. Nothing in the frame is staged: the channel rows, pairing code and counters are the plugin's own live Remote status for the fresh isolated profile. The 0.1.32 blocked surface is recorded here as resolved; the same session also confirmed the previously skipped /reach slash command now records command/run + command/done."
 }

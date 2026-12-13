@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.33] - 2026-12-13
+
+### Fixed
+
+- **Settings → IM Bridge renders again on `dsh-v0.3.0-rc.1`.** The host renders a slot entry by spreading the registration's `inject` face into the component props; `ReachSettingsTab` read `props.api`, so the face was `undefined` and its first effect threw `TypeError: Cannot read properties of undefined (reading 'status')` (host console: `slot entry crashed in 'settings.section'`). The tab now resolves the face from either shape — the 0.3.x spread props and the legacy `api` wrapper (which it still accepts, so older registration shims keep working) — and renders a visible failure state instead of an empty page when a composition carries no face at all. Regression tests: `tests/settings-tab.spec.ts` and `tests/settings-slot.spec.ts`.
+- **The slash-command surface (including `/reach`) registers and executes again.** Two independent causes were confirmed on fresh isolated profiles: (1) activation order — `apply()` read the command registry with a synchronous `ctx.get('commands')`, but row activation is service-availability driven, so when this row activated before the registry the whole command set was silently skipped; registration now waits through `ctx.inject(['commands'])`, and the `reach_send` tool registration moved to `ctx.inject(['tools'])` for the same reason. (2) name collision — the plugin owned `/model`, which collides with the client's `/model` popupSelect contribution; one collision makes the host's command synthesis throw, which rejects the entire `/` candidate list (so `/reach` could not be picked and was submitted as a normal model message). The plugin command is now `/model-status`; all five READMEs and `/help` follow. Regression test: `tests/commands.spec.ts`.
+- **Real-device evidence refreshed.** `docs/assets/dsh-reach-settings-real.png` (1440×900) replaces the previous hero: Settings → IM Bridge with the live panel on `dsh-v0.3.0-rc.1`, no console or page errors. `capture.json` records the surface as resolved (previously blocked), `screenshots.json` points at the new asset (the 0.1.32 Plugins-page capture is kept as a superseded real capture), and the five READMEs update the visual note and version stamps to 0.1.33.
+
 ## [0.1.32] - 2026-12-13
 
 ### Changed

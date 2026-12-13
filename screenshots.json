@@ -1,9 +1,24 @@
 [
   {
+    "path": "docs/assets/dsh-reach-settings-real.png",
+    "kind": "hero",
+    "alt": "Real screenshot of the DSH Web UI: Settings -> IM Bridge, the dsh-reach settings section (channel phase and per-channel status, pending/outbound counters, silent/cross-session/task-event switches, busy delivery, allowlist, Save / Re-scan QR / Log out)",
+    "caption": "Real screenshot of the DSH Web UI: Settings → IM Bridge, the plugin-registered settings page (1440×900, dsh-v0.3.0-rc.1, captured 2026-12-13).",
+    "real": true,
+    "illustrative": false,
+    "capturedAt": "2026-12-13",
+    "dshVersion": "dsh-v0.3.0-rc.1",
+    "viewport": "1440x900",
+    "sha256": "50234f452580359065c05d3606bda7d65c24610242a1ddbcae3010c542daa4e5",
+    "command": "DSH_HOME=<isolated profile> dsh plugin --profile web add <repo> && DSH_HOME=<isolated profile> dsh web --no-open --port 3187",
+    "selector": "[role=\"dialog\"] nav button /IM Bridge/ -> [role=\"dialog\"] .reach-panel",
+    "notes": "The 0.1.32 empty-page blocker (slot entry crashed in settings.section) is fixed in 0.1.33; the section renders its live Remote status and the capture has no console errors. capture.json records the surface as resolved. The same real-device pass confirmed the previously skipped /reach slash command now executes."
+  },
+  {
     "path": "docs/assets/dsh-reach-hero-real.png",
     "kind": "hero",
-    "alt": "Real screenshot of the DSH Web UI: the Plugins page -> dsh-reach bundle page, showing its live component row (Components 1 total · 1 running, dsh-reach 0.1.31, Running, source link and current version)",
-    "caption": "Real screenshot of the DSH Web UI: the Plugins page → Installed plugins → dsh-reach, with the plugin's live component row (1440×900, dsh-v0.3.0-rc.1, captured 2026-12-13).",
+    "alt": "Previous real screenshot of the DSH Web UI: the Plugins page -> dsh-reach bundle page -> live component row",
+    "caption": "Previous real hero (0.1.32): the dsh-reach live component row on the Plugins page (1440×900, dsh-v0.3.0-rc.1).",
     "real": true,
     "illustrative": false,
     "capturedAt": "2026-12-13",
@@ -12,7 +27,8 @@
     "sha256": "90d2d9c2d78310c83c1b601e9d2e4edea481d13a93a241f1dcc9a6b85f5b5557",
     "command": "DSH_HOME=<isolated profile> dsh plugin --profile web add <repo> && DSH_HOME=<isolated profile> dsh web --no-open --port 3164",
     "selector": "[data-plugin-package=\"dsh-reach\"] -> bundle page -> Components block",
-    "notes": "The plugin-registered Settings → IM Bridge section (settings.section, id reach) renders empty on dsh-v0.3.0-rc.1 because its client entry crashes; capture.json records the blocker and the console evidence. This hero shows the reachable real surface instead: the plugin's live host component on the Plugins page."
+    "supersededBy": "docs/assets/dsh-reach-settings-real.png",
+    "notes": "Captured while the settings.section was still blocked (0.1.32); superseded by the Settings → IM Bridge hero once the 0.1.33 client fix landed. Kept as a real historical capture; no longer referenced by the READMEs."
   },
   {
     "path": "docs/assets/dsh-reach-demo.gif",

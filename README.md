@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="Real DSH Web UI screenshot: the dsh-reach installed component on the Plugins page (Components 1/1 running, current version 0.1.32)">
+  <img src="docs/assets/dsh-reach-settings-real.png" width="100%" alt="Real DSH Web UI screenshot: Settings → IM Bridge, the dsh-reach bridge panel (channel phase logged-out, per-channel status, pending/outbound counters, switches, allowlist; 0.1.33)">
 
-*Real DSH Web UI screenshot: the Plugins page → Installed plugins → dsh-reach bundle page, showing the plugin's live component row (Components 1 total · 1 running, dsh-reach 0.1.32; 1440×900, dsh-v0.3.0-rc.1, captured 2026-12-13). The plugin-registered Settings → IM Bridge section currently renders empty on this host line — the recorded blocker is in [`capture.json`](capture.json).*
+*Real DSH Web UI screenshot: Settings → IM Bridge, the `settings.section` (id `reach`) this plugin registers, on dsh-v0.3.0-rc.1 (1440×900, captured 2026-12-13): live channel phases, pending-card and outbound counters, silent/cross-session/task-event switches, busy-delivery mode, allowlist field and the Save / Re-scan QR / Log out actions. The empty-page blocker recorded in 0.1.32 is fixed and marked resolved in [`capture.json`](capture.json).*
 
 # dsh-reach
 
@@ -10,7 +10,7 @@
 
 Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations) and answers them from chat, with a session console, per-channel security, and an open push service.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-13).
 
 [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -49,7 +49,7 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 [![npm downloads](https://img.shields.io/npm/dm/dsh-reach)](https://www.npmjs.com/package/dsh-reach)
 [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-reach?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-reach?ref=badge)
 
-> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.32); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
+> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.33); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
 > The design plan, competitor research, official contract verification, and
 > phased roadmap live in
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -94,7 +94,7 @@ Full evidence, including the host-version compatibility matrix: `dsh-plugin-supe
 
 > **Frozen on 2026-10-05. No new features.** This package still works, and it is not retired — but it no longer receives feature work. Only a genuine breakage will be fixed.
 
-**Release: v0.1.32** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
+**Release: v0.1.33** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
 
 Maintainers treat this capability as one where **the ecosystem has converged on a more widely adopted implementation**, so effort has moved elsewhere. The comparison below was measured on 2026-10-05 and is recorded so nobody has to redo it.
 

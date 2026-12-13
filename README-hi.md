@@ -1,14 +1,14 @@
 <div align="center">
 
-  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="DSH वेब UI का असली स्क्रीनशॉट: प्लगइन पेज पर dsh-reach का इंस्टॉल किया गया कंपोनेंट (Components 1/1 running, वर्तमान संस्करण 0.1.32)">
+  <img src="docs/assets/dsh-reach-settings-real.png" width="100%" alt="DSH वेब UI का असली स्क्रीनशॉट: Settings → IM Bridge में dsh-reach ब्रिज पैनल (चैनल फ़ेज़, प्रति-चैनल स्थिति, काउंटर और स्विच; 0.1.33)">
 
 </div>
 
-*DSH वेब UI का असली स्क्रीनशॉट: Plugins → Installed plugins → dsh-reach बंडल पेज, जिसमें प्लगइन की लाइव कंपोनेंट पंक्ति दिख रही है (Components 1 total · 1 running, dsh-reach 0.1.32; 1440×900, dsh-v0.3.0-rc.1, 2026-12-13 को कैप्चर किया गया)। इस होस्ट लाइन पर प्लगइन द्वारा रजिस्टर किया गया Settings → IM Bridge सेक्शन खाली रेंडर होता है — दर्ज ब्लॉकर [`capture.json`](capture.json) में है।*
+*DSH वेब UI का असली स्क्रीनशॉट: Settings → IM Bridge, यानी इस प्लगइन द्वारा रजिस्टर किया गया `settings.section` (id `reach`), dsh-v0.3.0-rc.1 पर (1440×900, 2026-12-13 को कैप्चर किया गया): लाइव चैनल फ़ेज़, लंबित कार्ड और आउटबाउंड काउंटर, silent/cross-session/task-event स्विच, busy-delivery मोड, allowlist फ़ील्ड और Save / Re-scan QR / Log out क्रियाएँ। 0.1.32 में दर्ज खाली-पेज ब्लॉकर ठीक हो गया है और [`capture.json`](capture.json) में resolved के रूप में दर्ज है।*
 
 # dsh-reach
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-12).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-13).
 
 [English](README.md) · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -31,7 +31,7 @@ dsh plugin --profile <name> add dsh-reach
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) के लिए मल्टी-चैनल निर्णय व रिमोट-कंट्रोल ब्रिज: किसी भी वर्कस्पेस के अनुमोदन/प्रश्न कार्ड को IM चैनलों (WeChat iLink, Telegram, Feishu — साथ ही QQ/DingTalk/WeCom v2 फाउंडेशन) पर भेजता है और चैट से उत्तर देना संभव बनाता है — साथ में सेशन कंसोल, प्रति-चैनल सुरक्षा और एक खुली पुश सेवा।
 
-> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.32); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
+> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.33); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
 > डिज़ाइन योजना, प्रतिस्पर्धी शोध, आधिकारिक कॉन्ट्रैक्ट सत्यापन और चरणबद्ध रोडमैप
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md) में हैं।
 
@@ -97,7 +97,7 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 
 - किसी भी वर्कस्पेस के निर्णय कार्ड WeChat पर स्थिर क्रमांकन के साथ भेजे जाते हैं; `1`/`2`, `P1=1 P2=2` या `/rp` `/rq` से उत्तर दें।
 - Fail-closed सुरक्षा: डिफ़ॉल्ट रूप से कोई अधिकृत नहीं है। owner केवल allowlist से बनता है, या खाली सूची में log/सेटिंग्स में दिखने वाला एक-बार उपयोग होने वाला pairing code भेजकर; पहला प्रेषक अब owner नहीं बनता। अज्ञात प्रेषक केवल ऑडिट होते हैं और agent तक नहीं पहुँचते या कार्ड का उत्तर नहीं दे सकते।
-- सेशन कंसोल (`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model /perm /history /stop /next`) और सेटिंग्स टैब।
+- सेशन कंसोल (`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model-status /perm /history /stop /next`) और सेटिंग्स टैब।
 
 ### प्रेषक पहचान और समूह चैट
 

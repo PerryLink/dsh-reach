@@ -355,7 +355,7 @@ export class Bridge {
     return `已切换 Preset: ${target.name ?? target.id}。`
   }
 
-  /** /model status — the default model selection. */
+  /** /model-status — the default model selection. */
   modelStatus(): string {
     const models = this.deps.ctx.get('agentDefaultModel') as
       | { currentSelection(): unknown }

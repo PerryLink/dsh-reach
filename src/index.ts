@@ -119,20 +119,6 @@ interface SettingsFace {
   configure(presentation: { auto?: boolean }, owner?: unknown): () => void
 }
 
-/** Structural face of the tool registry. */
-interface ToolsFace {
-  register(definition: unknown): () => void
-}
-
-/** Structural face of the command registry. */
-interface CommandsFace {
-  register(definition: unknown): () => void
-  find(agent: unknown, name: string): unknown
-  execute(agent: unknown, line: string, images: readonly unknown[], signal: AbortSignal): Promise<{
-    readonly result: { readonly kind: 'success' | 'error'; readonly text?: string }
-  } | undefined>
-}
-
 /**
  * Mount the plugin. Every registration is an effect on this fiber; unload
  * removes the monitors, listeners, service, commands, tool, route, and
@@ -148,8 +134,8 @@ export function apply(ctx: Context, config: Config): void {
   const securityStore = new FileSecurityStore(storageDir)
 
   // Consumer — consume the optional host services through `ctx.get` and
-  // degrade each feature surface when its seam is absent.
-  const tools = ctx.get('tools') as ToolsFace | undefined
+  // degrade each feature surface when its seam is absent. Registrations that
+  // must not race activation order go through `ctx.inject` (commands, tools).
   const credentials = ctx.get('credentials') as CredentialProvider | undefined
 
   // Runtime state is session-scoped EXCEPT the owner/allowlist pair: that one
@@ -339,25 +325,29 @@ export function apply(ctx: Context, config: Config): void {
     })
   })
 
-  // Bridge-owned slash commands (skipped when the registry is absent).
-  const commands = ctx.get('commands') as CommandsFace | undefined
-  if (commands !== undefined) {
+  // Bridge-owned slash commands. Row order carries no load semantics in the
+  // host — activation is service-availability driven — so a synchronous
+  // `ctx.get('commands')` raced the registry and silently dropped every
+  // command when this row activated first (the GUI then submitted `/reach` as
+  // an ordinary model message). `ctx.inject` waits for the service and owns
+  // the registrations on the injected child fiber, which also covers hosts
+  // whose composition mounts the registry late or not at all.
+  ctx.inject(['commands'], (commandCtx) => {
     for (const definition of localCommands(bridge)) {
-      ctx.effect(() => commands.register(definition), `dsh-reach: /${definition.name} command`)
+      commandCtx.effect(
+        () => commandCtx.commands.register(definition),
+        `dsh-reach: /${definition.name} command`,
+      )
     }
-  } else {
-    log('ctx.commands is not mounted; slash commands are unavailable')
-  }
+  })
 
-  // Proactive push tool (skipped when the tool registry is absent).
-  if (tools !== undefined) {
-    ctx.effect(() => tools.register(reachSendTool({
+  // Proactive push tool: same activation-order rule as the command registry.
+  ctx.inject(['tools'], (toolCtx) => {
+    toolCtx.effect(() => toolCtx.tools.register(reachSendTool({
       bridge,
       allowedRoots: [resolved.cwd || process.cwd(), storageDir],
     })), 'dsh-reach: reach_send tool')
-  } else {
-    log('ctx.tools is not mounted; the reach_send tool is unavailable')
-  }
+  })
 
   // Open push surface: ctx.reachPush.notify() + POST /reach/api/push (loopback).
   const push = createReachPush(ctx, { bridge, pushToken: resolved.pushToken })

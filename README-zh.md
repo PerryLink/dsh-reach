@@ -1,14 +1,14 @@
 <div align="center">
 
-  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="DSH Web UI 真实截图：dsh-reach 在「插件」页的已安装组件（Components 1/1 running，当前版本 0.1.32）">
+  <img src="docs/assets/dsh-reach-settings-real.png" width="100%" alt="DSH Web UI 真实截图：「设置 → IM 桥接」中 dsh-reach 桥接面板（通道状态、待处理卡与出站计数、三档开关、白名单；0.1.33）">
 
 </div>
 
-*DSH Web UI 真实截图：「插件」页 → 已安装插件 → dsh-reach 详情页的组件行（Components 1 total · 1 running，dsh-reach 0.1.32；1440×900，dsh-v0.3.0-rc.1，采集于 2026-12-13）。本宿主线上，插件注册的「设置 → IM 桥接」页当前渲染为空——具体阻塞记录在 [`capture.json`](capture.json)。*
+*DSH Web UI 真实截图：「设置 → IM 桥接」，即本插件注册的 `settings.section`（id `reach`），采集于 dsh-v0.3.0-rc.1（1440×900，2026-12-13）：实时通道状态、待处理卡与出站队列计数、静默/跨会话/后台任务三档开关、繁忙投递模式、白名单输入框，以及保存 / 重新扫码 / 退出登录操作。0.1.32 记录的空白页阻塞已修复，并在 [`capture.json`](capture.json) 中标记为 resolved。*
 
 # dsh-reach
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-12）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-13）。
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
@@ -29,7 +29,7 @@ dsh plugin --profile <name> add dsh-reach
 
 面向 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的多渠道决策与远程控制桥：把任意工作区的审批/提问卡推送到 IM 通道（微信 iLink、Telegram、飞书——另含 QQ/钉钉/企微 v2 drop-in 基座），并可在聊天中直接答复；附带会话控制台、每通道安全策略与开放推送服务。
 
-> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.32）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
+> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.33）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
 > 设计计划、竞品调研、官方契约核实与分阶段路线见
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md)。
 
@@ -95,7 +95,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 - **跨会话决策推送**：任意工作区的审批/提问卡镜像到微信（iLink/ClawBot），带稳定 `#token` 卡号与 `P{n}` 编号；回复 `1/2`、`P1=1 P2=2`、`P1=Q1=2` 或 `/rp` `/rq`——经原生 pending 瀑布应答（与 GUI 谁先回复谁生效）。
 - **安全默认 fail-closed**：默认无人被授权。owner 只能从白名单产生；白名单为空时，首发送者必须发送插件日志/设置页显示的一次性配对码才能成为 owner——首位发送者不再自动成为 owner。陌生发送者只审计，无法触达 agent 或应答卡片。
-- **会话控制台**：`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model /perm /history /stop /next` + DSH 原生命令透传。
+- **会话控制台**：`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model-status /perm /history /stop /next` + DSH 原生命令透传。
 - **主动推送**：`reach_send` 工具（只发文本；可选 `filePath` 只做路径校验并把路径拼进文本，文件本身不上传）、限流预算 + FIFO 补发、静默模式、后台完成通知。
 - **设置页**：设置 → 插件 → IM 桥接（状态、开关、重新扫码/退出登录）。
 - **开放通道注册表**：第三方插件通过 `ctx.get('reachChannels').registerChannel({ id, adapter, priority, ownsChatId, startMonitor })` 挂载通道；路由、出站与监视器生命周期全部由桥接层托管（QQ/钉钉/企微走同一路径）。

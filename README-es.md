@@ -1,10 +1,10 @@
 <div align="center">
 
-  <img src="docs/assets/dsh-reach-hero-real.png" width="100%" alt="Captura real de la interfaz web de DSH: el componente instalado de dsh-reach en la página de plugins (Components 1/1 running, versión actual 0.1.32)">
+  <img src="docs/assets/dsh-reach-settings-real.png" width="100%" alt="Captura real de la interfaz web de DSH: Ajustes → IM Bridge, el panel del puente dsh-reach (fase del canal, estado por canal, contadores y conmutadores; 0.1.33)">
 
 </div>
 
-*Captura real de la interfaz web de DSH: página Plugins → Installed plugins → página del paquete dsh-reach, con la fila del componente en vivo (Components 1 total · 1 running, dsh-reach 0.1.32; 1440×900, dsh-v0.3.0-rc.1, capturada el 2026-12-13). La sección Ajustes → IM Bridge que registra el plugin se renderiza vacía en esta línea del host; el bloqueo está registrado en [`capture.json`](capture.json).*
+*Captura real de la interfaz web de DSH: Ajustes → IM Bridge, la `settings.section` (id `reach`) que registra este plugin, en dsh-v0.3.0-rc.1 (1440×900, capturada el 2026-12-13): fases de canal en vivo, contadores de tarjetas pendientes y cola de salida, conmutadores de silencio/entre sesiones/tareas, modo de entrega ocupada, lista de permitidos y las acciones Guardar / Re-escanear QR / Cerrar sesión. El bloqueo de página vacía registrado en 0.1.32 está corregido y marcado como resuelto en [`capture.json`](capture.json).*
 
 # dsh-reach
 
@@ -27,7 +27,7 @@ dsh plugin --profile <name> add dsh-reach
 
 Puente multicanal de decisiones y control remoto para [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): envía las tarjetas de aprobación/pregunta de cualquier espacio de trabajo a canales IM (WeChat iLink, Telegram, Feishu — más las bases v2 de QQ/DingTalk/WeCom) y permite responderlas desde el chat, con consola de sesión, seguridad por canal y un servicio abierto de notificaciones.
 
-> **Estado: Fases 1–3 completas (canales WeChat + Telegram + Feishu, v0.1.32); bases de canales v2 (QQ/DingTalk/WeCom) sobre el registro abierto `reachChannels`.**
+> **Estado: Fases 1–3 completas (canales WeChat + Telegram + Feishu, v0.1.33); bases de canales v2 (QQ/DingTalk/WeCom) sobre el registro abierto `reachChannels`.**
 > El plan de diseño, la investigación de la competencia, la verificación de
 > contratos oficiales y la hoja de ruta están en
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -83,7 +83,7 @@ Este plugin forma parte de la [familia de plugins DSH](https://github.com/PerryL
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.1 (tag de GitHub; verificado el 2026-12-12). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.0-0 <0.4.0-0` / `>=0.2.0-0 <0.4.0-0`, y los pines de dev/test son `0.2.3-alpha.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.1 (tag de GitHub; verificado el 2026-12-13). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.0-0 <0.4.0-0` / `>=0.2.0-0 <0.4.0-0`, y los pines de dev/test son `0.2.3-alpha.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -94,7 +94,7 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 
 - Tarjetas de decisión de cualquier espacio de trabajo enviadas a WeChat con numeración estable; respuesta con `1`/`2`, `P1=1 P2=2` o `/rp` `/rq`.
 - Seguridad fail-closed: nadie está autorizado por defecto. El owner solo sale de la allowlist o, con la lista vacía, de enviar el código de emparejamiento de un solo uso que aparece en el log/ajustes; el primer remitente ya no se convierte en owner. Los desconocidos solo se auditan y no alcanzan al agente ni responden tarjetas.
-- Consola de sesión (`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model /perm /history /stop /next`) y pestaña de ajustes.
+- Consola de sesión (`/reach /help /status /silent /notify /tasks /enter /workspace /session /preset /model-status /perm /history /stop /next`) y pestaña de ajustes.
 
 ### Identidad del remitente y chats de grupo
 

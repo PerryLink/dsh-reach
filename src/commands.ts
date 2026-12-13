@@ -18,7 +18,7 @@ const HELP_TEXT = `dsh-reach 命令：
 /workspace list|switch <编号|路径> 工作区管理
 /session list|new|status 会话管理（活跃会话）
 /preset list|switch <名称|编号> Preset 管理
-/model status 默认模型
+/model-status 默认模型
 /perm status|switch <名称> 权限预设
 /history 重看所有待处理卡片
 /stop 中断当前任务
@@ -109,7 +109,12 @@ export function localCommands(bridge: Bridge): readonly CommandDefinition[] {
         : await bridge.presetList()
       return { kind: 'success', text }
     }),
-    def('model', 'Default model (status).', () => ({ kind: 'success', text: bridge.modelStatus() })),
+    // Named `model-status`, not `model`: the client owns `/model` as a
+    // popupSelect contribution, and the host's command synthesis fails loud
+    // when a host command collides with a client contribution — one collision
+    // takes down the whole slash menu. This command only reports the default
+    // model, so the plugin keeps its own unambiguous name.
+    def('model-status', 'Report the current default model.', () => ({ kind: 'success', text: bridge.modelStatus() })),
     def('perm', 'Permission preset (status | switch <名称>).', (invocation) => {
       const [sub, ...rest] = invocation.rawInput.trim().split(/\s+/u)
       const arg = rest.join(' ')
