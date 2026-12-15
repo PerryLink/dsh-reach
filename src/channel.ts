@@ -83,18 +83,73 @@ export interface ChannelAdapter {
   typing(chatId: string): Promise<void>
 }
 
-/** Split one long text into channel-sized chunks on grapheme boundaries. */
-export function chunkText(text: string, limit: number): string[] {
-  if (limit < 1) throw new TypeError('chunk limit must be positive')
+/** Segmenter for grapheme-boundary chunking (falls back to a surrogate-safe slice). */
+const GRAPHEME_SEGMENTER = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : undefined
+
+/** Largest grapheme boundary <= target, or the first grapheme's end (progress) when none fits. */
+function graphemeCut(text: string, target: number): number {
+  if (GRAPHEME_SEGMENTER !== undefined) {
+    let end = 0
+    let firstEnd = 0
+    for (const segment of GRAPHEME_SEGMENTER.segment(text)) {
+      const next = segment.index + segment.segment.length
+      if (firstEnd === 0) firstEnd = next
+      if (next > target) break
+      end = next
+    }
+    if (end > 0) return end
+    if (firstEnd > 0) return firstEnd
+    return Math.max(1, target)
+  }
+  let cut = Math.max(1, Math.min(target, text.length))
+  if (cut < text.length) {
+    const code = text.charCodeAt(cut - 1)
+    if (code >= 0xD800 && code <= 0xDBFF && cut > 1) cut -= 1
+  }
+  return cut
+}
+
+/** Chunk one text without any per-chunk prefix. */
+function chunkBody(text: string, limit: number): string[] {
   if (text.length <= limit) return [text]
   const chunks: string[] = []
   let rest = text
   while (rest.length > limit) {
-    let cut = rest.lastIndexOf('\n', limit)
-    if (cut <= 0) cut = limit
+    let target = limit
+    const newline = rest.lastIndexOf('\n', limit)
+    if (newline > 0) target = newline
+    const cut = graphemeCut(rest, target)
     chunks.push(rest.slice(0, cut))
     rest = rest.slice(cut)
   }
   if (rest.length > 0) chunks.push(rest)
+  return chunks
+}
+
+/** Split one long text into channel-sized chunks on grapheme boundaries. */
+export function chunkText(text: string, limit: number): string[] {
+  if (limit < 1) throw new TypeError('chunk limit must be positive')
+  if (text.length <= limit) return [text]
+  let chunks = chunkBody(text, limit)
+  if (chunks.length > 1) {
+    // Reserve the widest "(i/n) " prefix so every actually-sent message stays
+    // within the configured limit. Recompute until the chunk count is stable.
+    let count = chunks.length
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const reserve = `(${count}/${count}) `.length
+      const bodyLimit = Math.max(1, limit - reserve)
+      const next = chunkBody(text, bodyLimit)
+      if (next.length === 1) {
+        chunks = next
+        break
+      }
+      const nextReserve = `(${next.length}/${next.length}) `.length
+      chunks = next
+      if (nextReserve === reserve) break
+      count = next.length
+    }
+  }
   return chunks.map((chunk, index) => chunks.length > 1 ? `(${index + 1}/${chunks.length}) ${chunk}` : chunk)
 }

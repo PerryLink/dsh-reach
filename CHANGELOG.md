@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+## [0.1.34] - 2026-12-15
+
+### Fixed
+
+- Security, correctness, documentation, and DSH 0.3.x compatibility fixes from the 2026-12-14 audit; peer dependencies aligned to the 0.3 line.
+- Docs: all five READMEs now carry the "current version" line under the title (`0.1.34`, matching `package.json`). No code/API change.
+
 ## [0.1.33] - 2026-12-13
 
 ### Fixed
@@ -107,12 +116,6 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 - Correct the release date in the previous section, which was stamped with the literal string `undefined` by the release stamper. No content or behaviour change; the version is bumped only because npm will not republish an existing version.
 
-
-## [Unreleased]
-
-### Fixed
-
-- Docs: all five READMEs now carry the "current version" line under the title (`0.1.33`, matching `package.json`). No code/API change.
 
 ## [0.1.31] - 2026-12-12
 

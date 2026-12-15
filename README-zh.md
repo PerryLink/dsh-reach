@@ -8,7 +8,7 @@
 
 # dsh-reach
 
-当前版本 `0.1.33`。
+当前版本 `0.1.34`。
 
 最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.1`（2026-12-13）。
 
@@ -31,7 +31,7 @@ dsh plugin --profile <name> add dsh-reach
 
 面向 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的多渠道决策与远程控制桥：把任意工作区的审批/提问卡推送到 IM 通道（微信 iLink、Telegram、飞书——另含 QQ/钉钉/企微 v2 drop-in 基座），并可在聊天中直接答复；附带会话控制台、每通道安全策略与开放推送服务。
 
-> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.33）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
+> **状态：Phase 1–3 完成（微信 + Telegram + 飞书通道，v0.1.34）；v2 通道基座（QQ/钉钉/企微）基于开放 `reachChannels` 注册表落地。**
 > 设计计划、竞品调研、官方契约核实与分阶段路线见
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md)。
 
@@ -90,7 +90,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4**（GitHub tag；2026-12-05 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.4.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.2.3-alpha.4`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.1**（GitHub tag；2026-12-12 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.4.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.3.0-rc.1`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -188,7 +188,7 @@ pnpm run check:readmes && pnpm pack
 
 ## Interoperability with other DSH plugins
 
-已对照 **DSH `0.2.3-alpha.4`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
+已对照 **DSH `0.3.0-rc.1`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 

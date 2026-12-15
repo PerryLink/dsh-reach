@@ -134,6 +134,8 @@ export type QuestionAnswerer = (
 
 export class Bridge {
   private readonly pendingByUser = new Map<string, PendingCard[]>()
+  /** Latest assistant text per session held back for turn-end delivery in silent mode. */
+  private readonly silentFinal = new Map<string, string>()
   private cardSeq = 0
   private readonly runningAgents = new Set<Agent>()
   private readonly imSessions = new Set<string>()
@@ -237,6 +239,7 @@ export class Bridge {
       }
     }
     this.pendingByUser.clear()
+    this.silentFinal.clear()
     this.outbound.clear()
     this.chatQueues.clear()
     this.runningAgents.clear()
@@ -409,7 +412,11 @@ export class Bridge {
     if (users.length === 0) return next()
     const token = shortToken(request.callId ?? crypto.randomUUID())
     const sessionId = agent.session.id
-    const shouldPush = this.state().crossSessionNotify !== false || this.isBoundChat(sessionId, users[0] ?? '')
+    const bound = this.userForSession(sessionId)
+    const boundUser = bound !== undefined && users.includes(bound) ? bound : undefined
+    const recipient = boundUser ?? users[0]
+    if (recipient === undefined) return next()
+    const shouldPush = this.state().crossSessionNotify !== false || boundUser !== undefined
     if (!shouldPush) return next()
     const holder = deferred<ApprovalOutcome>()
     const card: PendingApproval = {
@@ -422,14 +429,14 @@ export class Bridge {
       number: 0,
       resolve: (outcome) => {
         holder.resolve(outcome)
-        this.settleCard(users[0] ?? '', card)
+        this.settleCard(recipient, card)
       },
     }
-    this.admit(users[0] ?? '', card)
-    this.deliverCard(users[0] ?? '', card, sessionId)
+    this.admit(recipient, card)
+    this.deliverCard(recipient, card, sessionId)
     if (this.deps.config.cardTimeoutSec > 0 && this.deps.config.approvalOnTimeout !== 'wait') {
       card.timer = setTimeout(() => {
-        this.settleCard(users[0] ?? '', card)
+        this.settleCard(recipient, card)
         if (this.deps.config.approvalOnTimeout === 'delegate') {
           void next().then(card.resolve, () => card.resolve('unavailable'))
         } else {
@@ -449,7 +456,11 @@ export class Bridge {
     if (users.length === 0) return next()
     const token = shortToken(crypto.randomUUID())
     const sessionId = agent.session.id
-    const shouldPush = this.state().crossSessionNotify !== false || this.isBoundChat(sessionId, users[0] ?? '')
+    const bound = this.userForSession(sessionId)
+    const boundUser = bound !== undefined && users.includes(bound) ? bound : undefined
+    const recipient = boundUser ?? users[0]
+    if (recipient === undefined) return next()
+    const shouldPush = this.state().crossSessionNotify !== false || boundUser !== undefined
     if (!shouldPush) return next()
     const holder = deferred<AskUserQuestionAnswer>()
     const card: PendingQuestion = {
@@ -461,14 +472,14 @@ export class Bridge {
       number: 0,
       resolve: (answer) => {
         holder.resolve(answer ?? { answers: [] })
-        this.settleCard(users[0] ?? '', card)
+        this.settleCard(recipient, card)
       },
     }
-    this.admit(users[0] ?? '', card)
-    this.deliverCard(users[0] ?? '', card, sessionId)
+    this.admit(recipient, card)
+    this.deliverCard(recipient, card, sessionId)
     if (this.deps.config.cardTimeoutSec > 0 && this.deps.config.approvalOnTimeout !== 'wait') {
       card.timer = setTimeout(() => {
-        this.settleCard(users[0] ?? '', card)
+        this.settleCard(recipient, card)
         if (this.deps.config.approvalOnTimeout === 'delegate') {
           void next().then(card.resolve, () => card.resolve({ answers: [] }))
         } else {
@@ -496,10 +507,6 @@ export class Bridge {
     if (card.timer) clearTimeout(card.timer)
     const pendings = (this.pendingByUser.get(user) ?? []).filter((entry) => entry !== card)
     this.pendingByUser.set(user, pendings)
-  }
-
-  private isBoundChat(sessionId: string, user: string): boolean {
-    return this.state().chatSessions?.[user] === sessionId
   }
 
   private deliverCard(user: string, card: PendingCard, sessionId: string): void {
@@ -898,16 +905,29 @@ export class Bridge {
   onSessionEvent(sessionId: string, event: SessionEvent): void {
     if (event.type === 'assistant/message') {
       const user = this.userForSession(sessionId)
-      if (!user || this.isSilent()) return
+      if (!user) return
       const message = event.data.message as { content?: readonly { type: string; text?: string }[] }
       const text = (message.content ?? [])
         .filter((block): block is { type: 'text'; text: string } => block.type === 'text')
         .map((block) => block.text)
         .join('')
-      if (text) void this.sendText(user, text)
+      if (!text) return
+      if (this.isSilent()) {
+        // Silent mode suppresses intermediate assistant steps and delivers the
+        // turn's final assistant text at turn/end instead.
+        this.silentFinal.set(sessionId, text)
+        return
+      }
+      void this.sendText(user, text)
       return
     }
     if (event.type === 'turn/end') {
+      const finalText = this.silentFinal.get(sessionId)
+      this.silentFinal.delete(sessionId)
+      if (finalText !== undefined && finalText !== '' && this.isSilent()) {
+        const user = this.userForSession(sessionId)
+        if (user) void this.sendText(user, finalText)
+      }
       if (this.state().notifyTaskEvents === true) {
         const user = this.userForSession(sessionId)
         if (user) void this.sendText(user, `✅ 任务结束（reason: ${event.data.reason}）`)

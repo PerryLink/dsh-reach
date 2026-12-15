@@ -8,7 +8,7 @@
 
 # dsh-reach
 
-वर्तमान संस्करण `0.1.33`।
+वर्तमान संस्करण `0.1.34`।
 
 अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-13).
 
@@ -33,7 +33,7 @@ dsh plugin --profile <name> add dsh-reach
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) के लिए मल्टी-चैनल निर्णय व रिमोट-कंट्रोल ब्रिज: किसी भी वर्कस्पेस के अनुमोदन/प्रश्न कार्ड को IM चैनलों (WeChat iLink, Telegram, Feishu — साथ ही QQ/DingTalk/WeCom v2 फाउंडेशन) पर भेजता है और चैट से उत्तर देना संभव बनाता है — साथ में सेशन कंसोल, प्रति-चैनल सुरक्षा और एक खुली पुश सेवा।
 
-> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.33); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
+> **स्थिति: Phase 1–3 पूर्ण (WeChat + Telegram + Feishu चैनल, v0.1.34); v2 चैनल फाउंडेशन (QQ/DingTalk/WeCom) खुले `reachChannels` रजिस्ट्री पर।**
 > डिज़ाइन योजना, प्रतिस्पर्धी शोध, आधिकारिक कॉन्ट्रैक्ट सत्यापन और चरणबद्ध रोडमैप
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md) में हैं।
 
@@ -88,7 +88,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4** (GitHub tag; 2026-12-05 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.4.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.2.3-alpha.4` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.1** (GitHub tag; 2026-12-12 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.4.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.3.0-rc.1` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -175,7 +175,7 @@ pnpm run check:readmes && pnpm pack
 
 ## Interoperability with other DSH plugins
 
-**DSH `0.2.3-alpha.4`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
+**DSH `0.3.0-rc.1`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
 
 यह प्लगइन अन्य प्लगइनों में **हस्तक्षेप नहीं करता**, उन उच्च-स्टार प्लगइनों सहित जो व्यापक रूप से इंस्टॉल हैं:
 

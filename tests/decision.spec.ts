@@ -3,10 +3,21 @@ import { chunkText } from '../src/channel.ts'
 import { isDecisionShaped, parseDecisionReply, parseNaturalDecision, shortToken, verifyDecisionAuth } from '../src/decision.ts'
 
 describe('channel chunking', () => {
-  it('splits long text on newlines', () => {
-    const chunks = chunkText('a'.repeat(10) + '\n' + 'b'.repeat(10), 12)
-    expect(chunks.length).toBe(2)
-    expect(chunks[0]).toContain('(1/2)')
+  it('splits long text on newlines while keeping every prefixed chunk within the limit', () => {
+    const limit = 12
+    const chunks = chunkText('a'.repeat(10) + '\n' + 'b'.repeat(10), limit)
+    expect(chunks.length).toBeGreaterThan(1)
+    expect(chunks[0]).toMatch(/^\(1\/\d+\) /)
+    for (const chunk of chunks) expect(chunk.length).toBeLessThanOrEqual(limit)
+  })
+  it('never splits surrogate pairs and still respects the prefixed limit', () => {
+    const text = 'a' + '😀'.repeat(5)
+    const chunks = chunkText(text, 8)
+    for (const chunk of chunks) {
+      expect(chunk.length).toBeLessThanOrEqual(8)
+      expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(chunk)).toBe(false)
+    }
+    expect(chunks.map(chunk => chunk.replace(/^\(\d+\/\d+\) /, '')).join('')).toBe(text)
   })
   it('returns the whole text when short', () => {
     expect(chunkText('short', 100)).toEqual(['short'])

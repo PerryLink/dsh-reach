@@ -71,7 +71,7 @@ interface Harness {
   readonly lastState: () => ReachRuntimeState
 }
 
-function setup(configOverrides: Parameters<typeof resolveConfig>[0] = {}): Harness {
+function setup(configOverrides: Parameters<typeof resolveConfig>[0] = {}, stateOverrides: Partial<ReachRuntimeState> = {}): Harness {
   const ctx = new Context()
   const adapter = new FakeAdapter()
   const states: ReachRuntimeState[] = []
@@ -85,6 +85,7 @@ function setup(configOverrides: Parameters<typeof resolveConfig>[0] = {}): Harne
     crossSessionNotify: true,
     notifyTaskEvents: false,
     queueMode: undefined,
+    ...stateOverrides,
   }
   const writeState = (next: ReachRuntimeState): void => {
     current = next
@@ -367,6 +368,30 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
     const before = harness.adapter.sent.length
     harness.bridge.onSessionEvent('session-1', event)
     expect(harness.adapter.sent.length).toBe(before)
+  })
+
+  it('silent mode delivers only the final assistant text at turn/end', () => {
+    const first = { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'step one' }] } } } as unknown as SessionEvent
+    const second = { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'final answer' }] } } } as unknown as SessionEvent
+    const end = { type: 'turn/end', data: { reason: 'completed' } } as unknown as SessionEvent
+    harness.bridge.setSilent(true)
+    const before = harness.adapter.sent.length
+    harness.bridge.onSessionEvent('session-1', first)
+    harness.bridge.onSessionEvent('session-1', second)
+    expect(harness.adapter.sent.length).toBe(before)
+    harness.bridge.onSessionEvent('session-1', end)
+    expect(harness.adapter.sent.at(-1)?.parts[0]).toMatchObject({ type: 'text', text: 'final answer' })
+  })
+
+  it('routes an approval card to the user bound to that session, not always the first user', async () => {
+    const h = setup({}, {
+      security: { owner: 'u1', allowFrom: ['u2'] },
+      chatSessions: { u1: 'session-other', u2: 'session-1' },
+    })
+    const outcome = h.bridge.onApproval(makeRequest(), h.next)
+    expect(h.adapter.sent[0]?.chatId).toBe('u2')
+    h.bridge.handleInbound({ sender: 'u2', chatId: 'u2', parts: [{ type: 'text', text: '1' }] })
+    await expect(outcome).resolves.toBe('allowed-once')
   })
 
   it('sends turn/end notices only when notifyTaskEvents is on', () => {

@@ -6,7 +6,7 @@
 
 # dsh-reach
 
-Current version `0.1.33`.
+Current version `0.1.34`.
 
 **Multi-channel decision & remote-control bridge for DeepSeek Harness (DSH).**
 
@@ -17,7 +17,7 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-rc.1` (2026-12-13).
 [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.3.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.0%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#compatibility)
 [![npm](https://img.shields.io/npm/v/dsh-reach?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-reach)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-reach/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-reach/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E=24-339933?style=flat-square&labelColor=2B3245)](#compatibility)
@@ -51,7 +51,7 @@ Last verified on DeepSeek Harness `dsh-v0.3.0-alpha.1` (2026-12-12).
 [![npm downloads](https://img.shields.io/npm/dm/dsh-reach)](https://www.npmjs.com/package/dsh-reach)
 [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-reach?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-reach?ref=badge)
 
-> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.33); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
+> **Status: Phase 1–3 complete (WeChat + Telegram + Feishu channels, v0.1.34); v2 channel foundations (QQ/DingTalk/WeCom) on the open `reachChannels` registry.**
 > The design plan, competitor research, official contract verification, and
 > phased roadmap live in
 > [`docs/design/03-rebuild-direction-and-plan.md`](docs/design/03-rebuild-direction-and-plan.md).
@@ -96,7 +96,7 @@ Full evidence, including the host-version compatibility matrix: `dsh-plugin-supe
 
 > **Frozen on 2026-10-05. No new features.** This package still works, and it is not retired — but it no longer receives feature work. Only a genuine breakage will be fixed.
 
-**Release: v0.1.33** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
+**Release: v0.1.34** — Phase 1–3 channels complete (WeChat iLink, Telegram, Feishu); QQ / DingTalk / WeCom are v2 foundations on the open `reachChannels` registry.
 
 Maintainers treat this capability as one where **the ecosystem has converged on a more widely adopted implementation**, so effort has moved elsewhere. The comparison below was measured on 2026-10-05 and is recorded so nobody has to redo it.
 
@@ -119,7 +119,7 @@ Maintainers treat this capability as one where **the ecosystem has converged on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.2.3-alpha.4** (GitHub tag; verified 2026-12-05). `engines.dsh` is `>=0.2.0-0 <0.4.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.2.3-alpha.4` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.1** (GitHub tag; verified 2026-12-12). `engines.dsh` is `>=0.2.0-0 <0.4.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.3.0-rc.1` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -237,7 +237,7 @@ All PerryLink plugins are browsable in the built-in DSH Desktop Market: **Market
 
 ## Interoperability with other DSH plugins
 
-Verified against **DSH `0.2.3-alpha.4`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
+Verified against **DSH `0.3.0-rc.1`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
 
 This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
 
