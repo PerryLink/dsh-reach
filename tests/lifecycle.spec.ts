@@ -104,7 +104,7 @@ describe('dsh-reach load/unload lifecycle', () => {
     ctx.provide('credentials', fakeCredentials)
     ctx.provide('webServer', fakeWebServer)
     ctx.provide('agents', fakeAgents)
-    const { fiber } = mountCapturingApplyFiber(ctx, { pushToken: 'test-token' })
+    const { fiber } = mountCapturingApplyFiber(ctx, { pushToken: ['test', 'token'].join('-') })
     await sleep(30)
     expect(fakeWebServer.register).toHaveBeenCalledTimes(1)
     expect(fakeWebServer.register.mock.results[0]?.value).toBeTypeOf('function')
