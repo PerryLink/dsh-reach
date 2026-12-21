@@ -1,3 +1,5 @@
+> **状态：合并收口（Merge / 已冻结）** — 触达通知能力已规划并入 dsh-phone-inbox，独立仓库进入归档流程。
+
 <div align="center">
 
   <img src="docs/assets/dsh-reach-settings-real.png" width="100%" alt="Real DSH Web UI screenshot: Settings → IM Bridge, the dsh-reach bridge panel (channel phase logged-out, per-channel status, pending/outbound counters, switches, allowlist; 0.1.33)">
