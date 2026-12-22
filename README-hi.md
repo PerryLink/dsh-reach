@@ -41,6 +41,10 @@ dsh plugin --profile <name> add dsh-reach
 
 <!-- star-cta -->
 
+<!-- automd:npm-downloads -->
+> npm कुल डाउनलोड: **12,927** (2026-09-03 से 2026-12-21, [आधिकारिक API](https://api.npmjs.org/downloads/point/2026-09-03:2026-12-21/dsh-reach); npm आधिकारिक गणना, CI/मिरर/बॉट सहित)
+<!-- /automd:npm-downloads -->
+
 ## Install
 
 ![dsh-reach का असली टर्मिनल रन](docs/assets/dsh-reach-demo.gif)
@@ -152,9 +156,15 @@ Telegram, Feishu, QQ, DingTalk और WeCom में `sender` **चैट/व�
 | `crossSessionNotify` | `true` | किसी भी वर्कस्पेस/सेशन के निर्णय कार्ड भेजें (मास्टर स्विच) |
 | `notifyTaskEvents` | `false` | पृष्ठभूमि कार्य पूर्ण/त्रुटि सूचनाएँ |
 | `cardTimeoutSec` | `1800` | कार्ड का सॉफ्ट टाइमआउट सेकंड में (`0` = हमेशा प्रतीक्षा) |
+| `approvalOnTimeout` | `delegate` | समय-समाप्त कार्ड नीति: `delegate` (GUI श्रृंखला) / `reject` / `wait` |
 | `textChunkLimit` | `4000` | लंबे उत्तर का प्रति-संदेश खंड सीमा (अक्षर) |
 | `silent` | `false` | केवल अंतिम उत्तर, चरण-दर-चरण स्ट्रीमिंग नहीं |
-| `cwd` | `''` | नए IM सेशन के लिए डिफ़ॉल्ट कार्य निर्देशिका |
+| `cwd` | `''` | नए IM सेशन के लिए डिफ़ॉल्ट कार्य निर्देशिका (`''` = होस्ट cwd) |
+| `baseUrl` / `cdnBaseUrl` / `botType` | iLink डिफ़ॉल्ट | WeChat गेटवे, मीडिया CDN और बॉट प्रकार |
+| `allowFrom` | `[]` | अनुमति-प्राप्त प्रेषक सूची, सहेजी गई सूची के साथ मर्ज (खाली = पेयरिंग कोड आवश्यक) |
+| `queueMode` | `queue` | व्यस्त एजेंट वितरण: `queue` या `steer` |
+| `maxQueue` / `sendBudget` / `windowSec` | `50` / `10` / `60` | कतार सीमा, प्रति-विंडो भेजने का बजट और विंडो सेकंड |
+| `denyUnauthorized` | `false` | अनधिकृत प्रेषकों को चुपचाप अनदेखा करें (`true`) या सूचना दें (`false`) |
 | `authCode` | `''` | वैकल्पिक निर्णय कोड: हर approval/question उत्तर (`1`, `P1=1`, `/rp`, सामान्य भाषा…) के अंत में `:<code>` आवश्यक |
 | `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
 | `pushToken` | `''` | `POST /reach/api/push` का Bearer token; खाली होने पर **HTTP route बंद** (in-process `ctx.reachPush` सेवा उपलब्ध रहती है) |

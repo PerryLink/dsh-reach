@@ -39,6 +39,10 @@ dsh plugin --profile <name> add dsh-reach
 
 <!-- star-cta -->
 
+<!-- automd:npm-downloads -->
+> npm 累计下载量：**12,927**（2026-09-03 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-09-03:2026-12-21/dsh-reach)；npm 官方口径，含 CI/镜像/爬虫）
+<!-- /automd:npm-downloads -->
+
 ## Install
 
 ```sh

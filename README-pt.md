@@ -38,6 +38,10 @@ Ponte multicanal de decisões e controle remoto para o [DeepSeek Harness](https:
 
 <!-- star-cta -->
 
+<!-- automd:npm-downloads -->
+> Downloads acumulados no npm: **12,927** (2026-09-03 a 2026-12-21, [API oficial](https://api.npmjs.org/downloads/point/2026-09-03:2026-12-21/dsh-reach); contagem bruta do npm incl. CI/espelhos/bots)
+<!-- /automd:npm-downloads -->
+
 ## Install
 
 ![dsh-reach: execução real de terminal](docs/assets/dsh-reach-demo.gif)
@@ -149,9 +153,15 @@ São os pontos de entrada reais; instale e chame um.
 | `crossSessionNotify` | `true` | Envia cartões de decisão de QUALQUER espaço de trabalho/sessão |
 | `notifyTaskEvents` | `false` | Notificações de tarefas em segundo plano concluídas/erros |
 | `cardTimeoutSec` | `1800` | Tempo limite suave dos cartões em segundos (`0` = aguardar sempre) |
+| `approvalOnTimeout` | `delegate` | Política para cartões expirados: `delegate` (cadeia GUI) / `reject` / `wait` |
 | `textChunkLimit` | `4000` | Limite de caracteres por trecho de resposta longa |
 | `silent` | `false` | Apenas respostas finais, sem streaming por etapa |
-| `cwd` | `''` | Diretório de trabalho padrão para novas sessões IM |
+| `cwd` | `''` | Diretório de trabalho padrão para novas sessões IM (`''` = cwd do host) |
+| `baseUrl` / `cdnBaseUrl` / `botType` | padrões iLink | Gateway WeChat, CDN de mídia e tipo de bot |
+| `allowFrom` | `[]` | Lista de remetentes permitidos, combinada com a lista persistida (vazia = requer código de pareamento) |
+| `queueMode` | `queue` | Entrega quando o agente está ocupado: `queue` ou `steer` |
+| `maxQueue` / `sendBudget` / `windowSec` | `50` / `10` / `60` | Limite da fila, orçamento de envio por janela e janela em segundos |
+| `denyUnauthorized` | `false` | Ignorar silenciosamente (`true`) ou avisar (`false`) remetentes não autorizados |
 | `authCode` | `''` | Código de decisão opcional: toda resposta de aprovação/pergunta (`1`, `P1=1`, `/rp`, linguagem natural…) deve terminar em `:<code>` |
 | `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
 | `pushToken` | `''` | Bearer token de `POST /reach/api/push`; vazio **desativa a rota HTTP** (o serviço `ctx.reachPush` em processo continua disponível) |

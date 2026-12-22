@@ -61,6 +61,11 @@ Multi-channel decision & remote-control bridge for [DeepSeek Harness](https://gi
 **📖 Ecosystem knowledge base** — measured data, not marketing: [plugin development guide · plugin-selection data · maintenance criteria](https://perrylink.github.io/dsh-plugin-guide/).
 
 <!-- star-cta -->
+
+<!-- automd:npm-downloads -->
+> npm 累计下载量：**12,927**（2026-09-03 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-09-03:2026-12-21/dsh-reach)；npm 官方口径，含 CI/镜像/爬虫）
+<!-- /automd:npm-downloads -->
+
 ## Install
 
 ```sh
