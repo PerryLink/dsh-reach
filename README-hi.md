@@ -8,9 +8,9 @@
 
 # dsh-reach
 
-वर्तमान संस्करण `0.2.0`।
+वर्तमान संस्करण `0.2.1`।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.4.0-alpha.1` (2026-12-24).
 
 [English](README.md) · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -92,7 +92,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4** (GitHub tag; 2026-12-18 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.4.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.3.0-rc.4` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
+| Harness | DeepSeek Harness **dsh-v0.4.0-alpha.1** (GitHub tag; 2026-12-18 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.4.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.3.0-rc.4` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -185,7 +185,7 @@ pnpm run check:readmes && pnpm pack
 
 ## Interoperability with other DSH plugins
 
-**DSH `0.3.0-rc.4`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
+**DSH `0.4.0-alpha.1`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
 
 यह प्लगइन अन्य प्लगइनों में **हस्तक्षेप नहीं करता**, उन उच्च-स्टार प्लगइनों सहित जो व्यापक रूप से इंस्टॉल हैं:
 

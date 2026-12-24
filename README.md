@@ -8,13 +8,13 @@
 
 # dsh-reach
 
-Current version `0.2.0`.
+Current version `0.2.1`.
 
 **Multi-channel decision & remote-control bridge for DeepSeek Harness (DSH).**
 
 Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations) and answers them from chat, with a session console, per-channel security, and an open push service.
 
-Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
+Last verified on DeepSeek Harness `dsh-v0.4.0-alpha.1` (2026-12-24).
 
 [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -125,7 +125,7 @@ Maintainers treat this capability as one where **the ecosystem has converged on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4** (GitHub tag; verified 2026-12-18). `engines.dsh` is `>=0.2.0-0 <0.4.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.3.0-rc.4` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
+| Harness | DeepSeek Harness **dsh-v0.4.0-alpha.1** (GitHub tag; verified 2026-12-24). `engines.dsh` is `>=0.2.0-0 <0.4.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.3.0-rc.4` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -243,7 +243,7 @@ All PerryLink plugins are browsable in the built-in DSH Desktop Market: **Market
 
 ## Interoperability with other DSH plugins
 
-Verified against **DSH `0.3.0-rc.4`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
+Verified against **DSH `0.4.0-alpha.1`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
 
 This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
 

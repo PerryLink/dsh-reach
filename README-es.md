@@ -8,7 +8,7 @@
 
 # dsh-reach
 
-Versión actual `0.2.0`.
+Versión actual `0.2.1`.
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
@@ -89,7 +89,7 @@ Este plugin forma parte de la [familia de plugins DSH](https://github.com/PerryL
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4 (tag de GitHub; verificado el 2026-12-18). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.0-0 <0.4.0-0` / `>=0.2.0-0 <0.4.0-0`, y los pines de dev/test son `0.3.0-rc.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
+| Harness | DeepSeek Harness **dsh-v0.4.0-alpha.1 (tag de GitHub; verificado el 2026-12-18). `engines.dsh` es `>=0.2.0-0 <0.4.0-0`; cada rango de peers `@deepseek-ai/dsh-*` admite la línea probada `>=0.2.0-0 <0.4.0-0` / `>=0.2.0-0 <0.4.0-0`, y los pines de dev/test son `0.3.0-rc.4` (la regla `typecheck:ci` mide esas caras publicadas; la regla `typecheck` mide el checkout a través de los `paths` de `tsconfig.json`). El smoke de bare-import + perfil scratch + keyless corre en el workflow Compat en cada PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -182,7 +182,7 @@ Todos los plugins de PerryLink pueden explorarse en el mercado integrado de DSH 
 
 ## Interoperability with other DSH plugins
 
-Verificado contra **DSH `0.3.0-rc.4`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
+Verificado contra **DSH `0.4.0-alpha.1`** (el runtime para el que se publica este README) y el conjunto de plugins con más estrellas sondeado el 2026-10-05.
 
 Este plugin **no interfiere** con otros plugins, incluidos los de más estrellas:
 

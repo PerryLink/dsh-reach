@@ -8,9 +8,9 @@
 
 # dsh-reach
 
-当前版本 `0.2.0`。
+当前版本 `0.2.1`。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
+最近一次核验：DeepSeek Harness `dsh-v0.4.0-alpha.1`（2026-12-24）。
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
@@ -94,7 +94,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4**（GitHub tag；2026-12-18 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.4.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.3.0-rc.4`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
+| Harness | DeepSeek Harness **dsh-v0.4.0-alpha.1**（GitHub tag；2026-12-24 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.4.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.3.0-rc.4`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
@@ -192,7 +192,7 @@ pnpm run check:readmes && pnpm pack
 
 ## Interoperability with other DSH plugins
 
-已对照 **DSH `0.3.0-rc.4`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
+已对照 **DSH `0.4.0-alpha.1`**（本 README 面向的运行时）与 2026-10-05 实测的高星插件集验证。
 
 本插件**不干扰**其他插件，包括广泛安装的高星插件：
 
