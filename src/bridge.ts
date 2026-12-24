@@ -15,6 +15,32 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
 
+type WorkspaceLike = {
+  readonly id?: string
+  readonly title?: string
+  readonly path?: string
+  readonly paths?: readonly string[]
+  readonly defaultEnvironmentId?: string
+}
+
+type RegistryLike = {
+  list(): readonly WorkspaceLike[]
+  environments?: { mainDirectory?(environmentId: string): string | undefined }
+}
+
+function workspaceDirectory(registry: RegistryLike, workspace: WorkspaceLike): string | undefined {
+  const env = registry.environments
+  if (env !== undefined && typeof env.mainDirectory === 'function' && typeof workspace.defaultEnvironmentId === 'string') {
+    try {
+      const directory = env.mainDirectory(workspace.defaultEnvironmentId)
+      if (typeof directory === 'string' && directory.length > 0) return directory
+    } catch {
+      // Older hosts lack `environments`; keep the legacy path fallback below.
+    }
+  }
+  return workspace.path ?? workspace.paths?.[0]
+}
+
 /**
  * Producer-owned message attribution for the messages this bridge injects into
  * a session.
@@ -287,27 +313,27 @@ export class Bridge {
   /** /workspace list — registered workspaces with their session counts. */
   workspaceList(): string {
     const registry = this.deps.ctx.get('workspaceRegistry') as
-      | { list(): readonly { readonly title?: string; readonly path?: string; readonly paths?: readonly string[] }[] }
+      | RegistryLike
       | undefined
     if (!registry) return '工作区服务未挂载。'
     const list = registry.list()
     if (list.length === 0) return '暂无工作区。'
-    return list.map((workspace, index) => `${index + 1}. ${workspace.title ?? workspace.path ?? workspace.paths?.[0] ?? '?'}`).join('\n')
+    return list.map((workspace, index) => `${index + 1}. ${workspace.title ?? workspaceDirectory(registry, workspace) ?? '?'}`).join('\n')
   }
 
   /** /workspace switch — bind the chat's future sessions to a workspace path or index. */
   switchWorkspace(sender: string, arg: string): string {
     const registry = this.deps.ctx.get('workspaceRegistry') as
-      | { list(): readonly { readonly title?: string; readonly path?: string; readonly paths?: readonly string[] }[] }
+      | RegistryLike
       | undefined
     if (!registry) return '工作区服务未挂载。'
     const list = registry.list()
     const index = Number(arg)
     const target = Number.isInteger(index) && index >= 1 && index <= list.length
       ? list[index - 1]
-      : list.find((workspace) => workspace.path === arg || workspace.paths?.includes(arg) || workspace.title === arg)
+      : list.find((workspace) => workspaceDirectory(registry, workspace) === arg || workspace.paths?.includes(arg) || workspace.title === arg)
     if (!target) return '未找到该工作区（用 /workspace 查看编号）。'
-    const pathValue = target.path ?? target.paths?.[0]
+    const pathValue = workspaceDirectory(registry, target)
     if (!pathValue) return '该工作区没有可用路径。'
     const workspaceCwd = { ...(this.state().workspaceCwd ?? {}), [sender]: pathValue }
     this.persist({ workspaceCwd })
