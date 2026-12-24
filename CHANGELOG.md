@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+### Changed
+
+- feat(compat): support DSH 0.4.0 multi-folder workspace paths[] fallback
+- style(theme): adapt client UI to DSH dark mode (--dsw-alias-* tokens)
+
 ## [0.1.38] - 2026-12-23
 
 - Maintenance release: sync the latest repository state, metadata and documentation.
