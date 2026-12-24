@@ -57,11 +57,11 @@ export async function apply(ctx: Context): Promise<void> {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-reach: dictionaries')
   ctx.effect(() => installReachStyles(), 'dsh-reach: stylesheet')
 
-  // $mount registers the 'remote.reach' namespace service and owns its removal.
+  // $mount registers the 'remote:reach' namespace service and owns its removal.
   await ctx.remote.$mount(REACH_REMOTE)
 
   const slots = ctx.get('slots') as SlotsFace
-  ctx.inject(['remote.reach'], (scope) => {
+  ctx.inject(['remote:reach'], (scope) => {
     const reach = scope.remote.reach
     const t = scope.locale.bind(NS)
     const unwrap = <T>(result: RemoteResult<T>): T => {
