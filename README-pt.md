@@ -89,7 +89,7 @@ Este plugin faz parte da [família de plugins DSH](https://github.com/PerryLink)
 
 | Superfície | Status |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4 (tag do GitHub; verificado em 2026-12-18). `engines.dsh` é `>=0.2.0-0 <0.4.0-0`; cada faixa de peers `@deepseek-ai/dsh-*` admite a linha testada `>=0.2.0-0 <0.4.0-0` / `>=0.2.0-0 <0.4.0-0`, e os pins de dev/test são `0.3.0-rc.4` (a régua `typecheck:ci` mede essas faces publicadas; a régua `typecheck` mede o checkout através dos `paths` do `tsconfig.json`). O smoke de bare-import + perfil scratch + keyless roda no workflow Compat em cada PR. |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4 (tag do GitHub; verificado em 2026-12-18). `engines.dsh` é `>=0.2.0-0 <0.5.0-0`; cada faixa de peers `@deepseek-ai/dsh-*` admite a linha testada `>=0.2.0-0 <0.5.0-0` / `>=0.2.0-0 <0.5.0-0`, e os pins de dev/test são `0.3.0-rc.4` (a régua `typecheck:ci` mede essas faces publicadas; a régua `typecheck` mede o checkout através dos `paths` do `tsconfig.json`). O smoke de bare-import + perfil scratch + keyless roda no workflow Compat em cada PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)

@@ -92,7 +92,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4** (GitHub tag; 2026-12-18 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.4.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.3.0-rc.4` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4** (GitHub tag; 2026-12-18 को सत्यापित)। `engines.dsh` है `>=0.2.0-0 <0.5.0-0`; हर `@deepseek-ai/dsh-*` peer रेंज परीक्षित `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` लाइन को स्वीकार करती है, और dev/test pins `0.3.0-rc.4` हैं (`typecheck:ci` उन प्रकाशित faces को मापता है; `typecheck` रूलर `tsconfig.json` के `paths` से checkout मापता है)। bare-import + scratch-profile + keyless smoke हर PR पर Compat workflow में चलता है। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)

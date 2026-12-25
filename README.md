@@ -125,7 +125,7 @@ Maintainers treat this capability as one where **the ecosystem has converged on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4** (GitHub tag; verified 2026-12-18). `engines.dsh` is `>=0.2.0-0 <0.4.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.3.0-rc.4` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4** (GitHub tag; verified 2026-12-18). `engines.dsh` is `>=0.2.0-0 <0.5.0-0`; every `@deepseek-ai/dsh-*` peer range admits the tested `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` line, and the dev/test pins are `0.3.0-rc.4` (the `typecheck:ci` ruler measures those published faces; the plain `typecheck` ruler measures the checkout through `tsconfig.json` `paths`). The bare-import + scratch-profile + keyless smoke run in the Compat workflow on every PR. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)

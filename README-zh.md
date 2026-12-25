@@ -94,7 +94,7 @@ dsh1024 plugin --profile web add dsh-reach
 
 | 方面 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4**（GitHub tag；2026-12-18 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.4.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.3.0-rc.4`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
+| Harness | DeepSeek Harness **dsh-v0.3.0-rc.4**（GitHub tag；2026-12-18 核验）。`engines.dsh` 为 `>=0.2.0-0 <0.5.0-0`；每个 `@deepseek-ai/dsh-*` peer 区间都接受已实测的 `>=0.2.1-0 <0.3.0` / `>=0.2.3-0 <0.3.0-0` 线，dev/test 钉号是 `0.3.0-rc.4`（`typecheck:ci` 量这些已发布面；`typecheck` 经 `tsconfig.json` 的 `paths` 量 checkout 面）。裸装 + scratch profile + keyless 冒烟由 Compat 工作流在每个 PR 上执行。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 
 ## Features (Phase 1)
