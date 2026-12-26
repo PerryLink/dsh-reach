@@ -81,7 +81,6 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 
 # alternates
 npx @deepseek-ai/dsh plugin --profile web add dsh-reach
-dsh1024 plugin --profile web add dsh-reach
 ```
 
 Restart DSH after installation (bundle patches apply at startup).

@@ -18,7 +18,7 @@ for (const file of files) {
   }
   const text = readFileSync(full, 'utf8')
   if (!text.includes(`# dsh-reach`)) failures.push(`${file} missing the # dsh-reach heading`)
-  if (!text.includes(`dsh1024 plugin --profile web add dsh-reach`)) failures.push(`${file} missing the dsh1024 install line`)
+  if (!text.includes(`dsh plugin --profile web add dsh-reach`)) failures.push(`${file} missing the canonical dsh plugin install line`)
   if (!text.includes(`${version}`)) failures.push(`${file} missing the ${version} version stamp`)
 }
 if (failures.length > 0) {

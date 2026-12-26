@@ -53,7 +53,6 @@ dsh plugin --profile <name> add dsh-reach
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add dsh-reach
-dsh1024 plugin --profile web add dsh-reach
 ```
 
 इंस्टॉल के बाद DSH पुनः प्रारंभ करें (bundle पैच स्टार्टअप पर लागू होते हैं)।

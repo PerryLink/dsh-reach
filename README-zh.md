@@ -51,7 +51,6 @@ dsh plugin --profile web add github:PerryLink/dsh-reach
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add dsh-reach
-dsh1024 plugin --profile web add dsh-reach
 ```
 
 安装后需重启 DSH（bundle 补丁在启动时生效）。

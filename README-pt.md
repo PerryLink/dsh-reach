@@ -50,7 +50,6 @@ Ponte multicanal de decisões e controle remoto para o [DeepSeek Harness](https:
 
 ```bash
 npx @deepseek-ai/dsh plugin --profile web add dsh-reach
-dsh1024 plugin --profile web add dsh-reach
 ```
 
 Reinicie o DSH após a instalação (os patches do bundle são aplicados na inicialização).
