@@ -258,11 +258,16 @@ export function apply(ctx: Context, config: Config): void {
     restartKey: ReturnType<typeof credentialKey> | undefined,
   ): Pick<ChannelRegistration, 'startMonitor'> => ({
     startMonitor: (handleInbound) => {
+      const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
       let controller = new AbortController()
       const restart = (): void => {
         controller.abort()
+        if (fiberSignal?.aborted) return
         controller = new AbortController()
-        channel.start(controller.signal, handleInbound, () => log(`${id} ${invalidNote}`))
+        const effectiveSignal = fiberSignal !== undefined && typeof AbortSignal.any === 'function'
+          ? AbortSignal.any([controller.signal, fiberSignal])
+          : controller.signal
+        channel.start(effectiveSignal, handleInbound, () => log(`${id} ${invalidNote}`))
       }
       restart()
       const disposeListener = credentials !== undefined && restartKey !== undefined

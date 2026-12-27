@@ -64,6 +64,14 @@ declare module '@deepseek-ai/dsh-llm' {
     'dsh-reach': { kind: 'dsh-reach' } & ContextFormed
   }
 }
+
+// DSH 0.4.0-alpha.3 / 0.4.0-rc.1 moved MessageSourceMap augmentation to '@deepseek-ai/dsh-llm/types'.
+declare module '@deepseek-ai/dsh-llm/types' {
+  interface MessageSourceMap {
+    /** Messages this bridge injects on behalf of an inbound chat message. */
+    'dsh-reach': { kind: 'dsh-reach' } & ContextFormed
+  }
+}
 import type { ApprovalOutcome, ApprovalRequest } from '@deepseek-ai/dsh-user-approval'
 import type { AskUserQuestionAnswer, AskUserQuestionRequest } from '@deepseek-ai/dsh-user-questions'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
