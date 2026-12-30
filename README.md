@@ -10,7 +10,7 @@
 
 **Multi-channel decision & remote-control bridge for DeepSeek Harness (DSH).**
 
-Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations) and answers them from chat, with a session console, per-channel security, and an open push service.
+Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations and `0.3.0` unified Slack/Discord/WeCom/DingTalk/Telegram webhook & card adapter) and answers them from chat, with a session console, per-channel security, and an open push service.
 
 **English** · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 

@@ -8,7 +8,7 @@
 
 # dsh-reach
 
-Versão atual `0.2.1`.
+Versão atual `0.3.0`.
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![DSH plugin](https://img.shields.io/badge/dsh--plugin-✅-green)](https://github.com/topics/dsh-plugin)
@@ -27,7 +27,7 @@ Versão atual `0.2.1`.
 dsh plugin --profile <name> add dsh-reach
 ```
 
-Ponte multicanal de decisões e controle remoto para o [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): envia os cartões de aprovação/pergunta de qualquer espaço de trabalho para canais IM (WeChat iLink, Telegram, Feishu — além das bases v2 de QQ/DingTalk/WeCom) e permite respondê-los pelo chat, com console de sessão, segurança por canal e um serviço aberto de notificações.
+Ponte multicanal de decisões e controle remoto para o [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH): envia os cartões de aprovação/pergunta de qualquer espaço de trabalho para canais IM (WeChat iLink, Telegram, Feishu — além das bases v2 de QQ/DingTalk/WeCom e do adaptador unificado `0.3.0` para Slack/Discord/WeCom/DingTalk/Telegram) e permite respondê-los pelo chat, com console de sessão, segurança por canal e um serviço aberto de notificações.
 
 > **Status: Fases 1–3 concluídas (canais WeChat + Telegram + Feishu, v0.2.0); bases de canais v2 (QQ/DingTalk/WeCom) sobre o registro aberto `reachChannels`.**
 > O plano de design, a pesquisa de concorrentes, a verificação dos contratos

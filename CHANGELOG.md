@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+- Feature: add unified multi-channel IM webhook & interactive approval card adapter (`src/adapters/unified-im.ts`) covering Slack, Discord, WeCom, DingTalk, and Telegram with `${credential:REF}` secret enforcement.
+
 ## [0.2.1] - 2026-12-24
 
 - Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.

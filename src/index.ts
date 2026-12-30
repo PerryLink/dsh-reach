@@ -93,6 +93,16 @@ export {
   type PendingApproval, type PendingCard, type PendingQuestion,
 } from './decision.ts'
 export { chunkText, type ChannelAdapter, type InboundMessage, type MessagePart } from './channel.ts'
+export {
+  buildUnifiedApprovalCard,
+  isCredentialRef,
+  parseUnifiedInboundDecision,
+  validateUnifiedImConfig,
+  type UnifiedApprovalCardInput,
+  type UnifiedImChannelConfig,
+  type UnifiedImPlatform,
+  type UnifiedInboundDecision,
+} from './adapters/unified-im.ts'
 
 /** No-op credentials provider for compositions without the credentials seam. */
 const nullCredentials = {
