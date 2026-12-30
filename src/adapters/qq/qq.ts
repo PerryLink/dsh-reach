@@ -195,6 +195,7 @@ export function restTransport(resolveApp: () => { readonly appId: string; readon
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ appId, clientSecret }),
+      signal: AbortSignal.timeout(15_000),
     })
     const parsed = await res.json() as { readonly access_token?: string }
     if (typeof parsed.access_token !== 'string' || parsed.access_token === '') {
@@ -209,6 +210,7 @@ export function restTransport(resolveApp: () => { readonly appId: string; readon
       method,
       headers: { 'Content-Type': 'application/json', 'Authorization': `QQBot ${await accessToken()}` },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
     })
     if (!res.ok) throw new Error(`qq ${path}: HTTP ${res.status}`)
   }
@@ -220,7 +222,10 @@ export function restTransport(resolveApp: () => { readonly appId: string; readon
 
   async function open(onEvent: (event: QqEvent) => void, onDisconnected: () => void): Promise<void> {
     const current = await accessToken()
-    const gateway = await fetch(`${apiBase()}/gateway`, { headers: { Authorization: `QQBot ${current}` } })
+    const gateway = await fetch(`${apiBase()}/gateway`, {
+      headers: { Authorization: `QQBot ${current}` },
+      signal: AbortSignal.timeout(15_000),
+    })
     const parsed = await gateway.json() as { readonly url?: string }
     if (typeof parsed.url !== 'string') throw new Error('qq gateway: no url')
     const socket = new WebSocket(parsed.url)
@@ -233,6 +238,7 @@ export function restTransport(resolveApp: () => { readonly appId: string; readon
         heartbeatTimer = setInterval(() => {
           socket.send(JSON.stringify({ op: 1, d: seq }))
         }, interval)
+        heartbeatTimer.unref?.()
         heartbeatTimer.unref?.()
         socket.send(JSON.stringify({ op: 2, d: { token: `QQBot ${current}`, intents: INTENTS, shard: [0, 1] } }))
         return

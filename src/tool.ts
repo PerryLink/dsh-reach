@@ -21,7 +21,7 @@ export interface ReachSendOptions {
 export function reachSendTool(options: ReachSendOptions): ReturnType<typeof defineTool> {
   return defineTool({
     name: 'reach_send',
-    description: 'Push a text message to the authorized IM user through the dsh-reach bridge. filePath is optional: it must be an absolute, readable path inside the workspace/storage roots, and only its path is appended to the text — the file itself is not sent.',
+    description: 'Push a text message to the authorized IM user through the dsh-reach bridge. filePath is optional: it must be an absolute, readable path inside the workspace/storage roots, and only its path is…',
     parameters: {
       text: { type: 'string', required: true, description: 'Message text to send.' },
       filePath: { type: 'string', description: 'Optional absolute path inside the workspace/storage roots; only the path text is sent, not the file.' },

@@ -208,7 +208,7 @@ export async function apiPost(params: PostParams): Promise<Record<string, unknow
 
 async function apiGet(baseUrl: string, path: string): Promise<Record<string, unknown>> {
   const url = `${baseUrl.replace(/\/$/, '')}/${path}`
-  const res = await fetch(url, { headers: buildHeaders(undefined) })
+  const res = await fetch(url, { headers: buildHeaders(undefined), signal: AbortSignal.timeout(15_000) })
   const text = await res.text()
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`)
   return JSON.parse(text) as Record<string, unknown>

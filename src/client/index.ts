@@ -54,14 +54,19 @@ interface SlotsFace {
  * @param ctx - client root context.
  */
 export async function apply(ctx: Context): Promise<void> {
+  const parentFiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (parentFiber?.isDisposed || parentFiber?.signal?.aborted) return
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-reach: dictionaries')
   ctx.effect(() => installReachStyles(), 'dsh-reach: stylesheet')
 
   // $mount registers the 'remote:reach' namespace service and owns its removal.
   await ctx.remote.$mount(REACH_REMOTE)
+  if (parentFiber?.isDisposed || parentFiber?.signal?.aborted) return
 
   const slots = ctx.get('slots') as SlotsFace
   ctx.inject(['remote:reach'], (scope) => {
+    const scopeFiber = (scope as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (parentFiber?.isDisposed || parentFiber?.signal?.aborted || scopeFiber?.isDisposed || scopeFiber?.signal?.aborted) return
     const reach = scope.remote.reach
     const t = scope.locale.bind(NS)
     const unwrap = <T>(result: RemoteResult<T>): T => {

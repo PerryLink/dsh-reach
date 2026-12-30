@@ -171,6 +171,7 @@ export function webhookTransport(resolveGrant: () => { readonly webhookUrl: stri
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ msgtype: 'text', text: { content: text } }),
+        signal: AbortSignal.timeout(15_000),
       })
       const parsed = await res.json() as { readonly errcode?: number; readonly errmsg?: string }
       if (parsed.errcode !== 0 && parsed.errcode !== undefined) {

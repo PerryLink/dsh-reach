@@ -128,6 +128,8 @@ interface SettingsFace {
  * @param config - raw loader config; defaults applied through {@link resolveConfig}.
  */
 export function apply(ctx: Context, config: Config): void {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   const resolved = resolveConfig(config)
   const log = (message: string): void => ctx.logger.info(`dsh-reach: ${message}`)
   const storageDir = resolveStorageDir('')
@@ -243,6 +245,9 @@ export function apply(ctx: Context, config: Config): void {
   // (still no hard dependency), and shape-guarded rather than assumed, because
   // a composition may mount no settings service at all.
   ctx.inject(['settings'], (scope) => {
+    const parentFiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    const scopeFiber = (scope as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (parentFiber?.isDisposed || parentFiber?.signal?.aborted || scopeFiber?.isDisposed || scopeFiber?.signal?.aborted) return
     const settings = scope.get('settings') as SettingsFace | undefined
     if (typeof settings?.configure !== 'function') return
     scope.effect(() => settings.configure({ auto: false }, ctx.fiber), 'dsh-reach: settings presentation')
@@ -258,16 +263,18 @@ export function apply(ctx: Context, config: Config): void {
     restartKey: ReturnType<typeof credentialKey> | undefined,
   ): Pick<ChannelRegistration, 'startMonitor'> => ({
     startMonitor: (handleInbound) => {
-      const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+      const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+      const fiberSignal = fiber?.signal
       let controller = new AbortController()
+      const onFiberAbort = (): void => {
+        controller.abort(fiberSignal?.reason)
+      }
+      fiberSignal?.addEventListener('abort', onFiberAbort, { once: true })
       const restart = (): void => {
         controller.abort()
-        if (fiberSignal?.aborted) return
+        if (fiber?.isDisposed || fiberSignal?.aborted) return
         controller = new AbortController()
-        const effectiveSignal = fiberSignal !== undefined && typeof AbortSignal.any === 'function'
-          ? AbortSignal.any([controller.signal, fiberSignal])
-          : controller.signal
-        channel.start(effectiveSignal, handleInbound, () => log(`${id} ${invalidNote}`))
+        channel.start(controller.signal, handleInbound, () => log(`${id} ${invalidNote}`))
       }
       restart()
       const disposeListener = credentials !== undefined && restartKey !== undefined
@@ -276,6 +283,7 @@ export function apply(ctx: Context, config: Config): void {
           })
         : undefined
       return () => {
+        fiberSignal?.removeEventListener('abort', onFiberAbort)
         controller.abort()
         disposeListener?.()
       }
@@ -299,12 +307,22 @@ export function apply(ctx: Context, config: Config): void {
   })
 
   // Decision waterfalls (deferred answerer): first reply wins with the GUI.
-  ctx.on('approval/request', bridge.onApproval)
-  ctx.on('user-questions/request', bridge.onQuestion)
+  const reachFiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  ctx.on('approval/request', (request, next) => (reachFiber?.isDisposed || reachFiber?.signal?.aborted ? next() : bridge.onApproval(request, next)))
+  ctx.on('user-questions/request', (request, next) => (reachFiber?.isDisposed || reachFiber?.signal?.aborted ? next() : bridge.onQuestion(request, next)))
   // Outbound observation.
-  ctx.on('session/event', (session, event) => bridge.onSessionEvent(session.id, event))
-  ctx.on('agent/error', ({ agent }) => bridge.onAgentError(agent))
-  ctx.on('agent/status', ({ agent, status }) => bridge.onAgentStatus(agent, status))
+  ctx.on('session/event', (session, event) => {
+    if (reachFiber?.isDisposed || reachFiber?.signal?.aborted) return
+    bridge.onSessionEvent(session.id, event)
+  })
+  ctx.on('agent/error', ({ agent }) => {
+    if (reachFiber?.isDisposed || reachFiber?.signal?.aborted) return
+    bridge.onAgentError(agent)
+  })
+  ctx.on('agent/status', ({ agent, status }) => {
+    if (reachFiber?.isDisposed || reachFiber?.signal?.aborted) return
+    bridge.onAgentStatus(agent, status)
+  })
 
   // Unload safety: never strand a pending decision; also stops every
   // channel monitor the bridge attached (registry watch + startMonitor).
@@ -338,6 +356,9 @@ export function apply(ctx: Context, config: Config): void {
   // the registrations on the injected child fiber, which also covers hosts
   // whose composition mounts the registry late or not at all.
   ctx.inject(['commands'], (commandCtx) => {
+    const parentFiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    const cmdFiber = (commandCtx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (parentFiber?.isDisposed || parentFiber?.signal?.aborted || cmdFiber?.isDisposed || cmdFiber?.signal?.aborted) return
     for (const definition of localCommands(bridge)) {
       commandCtx.effect(
         () => commandCtx.commands.register(definition),
@@ -348,6 +369,9 @@ export function apply(ctx: Context, config: Config): void {
 
   // Proactive push tool: same activation-order rule as the command registry.
   ctx.inject(['tools'], (toolCtx) => {
+    const parentFiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    const toolFiber = (toolCtx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (parentFiber?.isDisposed || parentFiber?.signal?.aborted || toolFiber?.isDisposed || toolFiber?.signal?.aborted) return
     toolCtx.effect(() => toolCtx.tools.register(reachSendTool({
       bridge,
       allowedRoots: [resolved.cwd || process.cwd(), storageDir],
@@ -363,6 +387,7 @@ export function apply(ctx: Context, config: Config): void {
   if (resolved.digestSec > 0) {
     ctx.effect(() => {
       const timer = setInterval(() => {
+        if (reachFiber?.isDisposed || reachFiber?.signal?.aborted) return
         const user = bridge.firstUser()
         if (!user || bridge.isSilent()) return
         if (bridge.busyCount() > 0) {

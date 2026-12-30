@@ -80,8 +80,8 @@ class FileSyncBuf implements SyncBufStore {
     }
   }
   save(buf: string): void {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true })
-    fs.writeFileSync(this.file, JSON.stringify({ get_updates_buf: buf }), 'utf-8')
+    fs.mkdirSync(path.dirname(this.file), { recursive: true, mode: 0o700 })
+    fs.writeFileSync(this.file, JSON.stringify({ get_updates_buf: buf }), { encoding: 'utf-8', mode: 0o600 })
   }
   clear(): void {
     try {

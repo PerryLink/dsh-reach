@@ -42,7 +42,7 @@ export async function downloadAndDecrypt(
 ): Promise<Buffer> {
   let url = `${cdnBaseUrl}/download?encrypted_query_param=${encodeURIComponent(encryptQueryParam)}`
   if (filekey) url += `&filekey=${encodeURIComponent(filekey)}`
-  const res = await fetch(url)
+  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) })
   if (!res.ok) throw new Error(`CDN download failed: HTTP ${res.status}`)
   const ciphertext = Buffer.from(await res.arrayBuffer())
   return decryptAesEcb(ciphertext, aesKey)
@@ -69,6 +69,7 @@ export async function uploadToCdn(params: {
         method: 'POST',
         headers: { 'Content-Type': 'application/octet-stream' },
         body: new Uint8Array(encrypted),
+        signal: AbortSignal.timeout(60_000),
       })
       if (res.status >= 400 && res.status < 500) {
         const errMsg = res.headers.get('x-error-message') ?? (await res.text())

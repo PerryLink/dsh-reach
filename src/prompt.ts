@@ -13,6 +13,9 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 /** Register the channel-context system-prompt section. */
 export function registerChannelPrompt(ctx: Context, isImSession: (agent: Agent) => boolean): void {
   ctx.inject(['systemPrompt'], (scope: Context) => {
+    const parentFiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    const scopeFiber = (scope as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+    if (parentFiber?.isDisposed || parentFiber?.signal?.aborted || scopeFiber?.isDisposed || scopeFiber?.signal?.aborted) return
     scope.systemPrompt.context({
       name: 'reach:channel',
       order: scope.systemPrompt.getContextOrder('APPROVAL_POLICY'),
