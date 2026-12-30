@@ -43,7 +43,7 @@ export default defineConfig([
       // Only zod may come in from node_modules; everything else stays external.
       onlyBundle: ['zod'],
       alwaysBundle: ['zod'],
-      neverBundle: [/^node:/],
+      neverBundle: [/^@perrylink\/dsh-core(?:\/|$)/, /^node:/],
     },
   },
   {

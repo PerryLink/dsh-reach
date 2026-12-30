@@ -61,6 +61,7 @@ import { createReachPush, registerPushRoute } from './push.ts'
 import { seedSecurity } from './security.ts'
 import { FileSecurityStore } from './security-store.ts'
 import type {} from './types.ts'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = 'reach'
 
@@ -128,8 +129,7 @@ interface SettingsFace {
  * @param config - raw loader config; defaults applied through {@link resolveConfig}.
  */
 export function apply(ctx: Context, config: Config): void {
-  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  if (fiber?.isDisposed || fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   const resolved = resolveConfig(config)
   const log = (message: string): void => ctx.logger.info(`dsh-reach: ${message}`)
   const storageDir = resolveStorageDir('')
