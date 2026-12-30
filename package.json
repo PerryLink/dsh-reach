@@ -271,7 +271,8 @@
     "vitest": "^4.1.10",
     "tsdown": "^0.23.1",
     "typescript": "^7.0.0",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.4.0-alpha.1"
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "0.4.0-alpha.1",
+    "@perrylink/dsh-core": "^0.1.0"
   },
   "scripts": {
     "coverage": "vitest run --coverage",
