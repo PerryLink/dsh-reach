@@ -24,6 +24,20 @@ export interface SecurityState {
   readonly allowFrom: readonly string[]
   /** One-time bootstrap code, present only while there is no owner and no allowlist entry. */
   readonly pairingCode?: string
+  /** Consecutive failed pairing attempts (used for brute-force lockout). */
+  readonly failedPairingAttempts?: number
+  /** Epoch ms until which pairing attempts are temporarily locked out. */
+  readonly pairingLockedUntil?: number
+}
+
+const MAX_PAIRING_ATTEMPTS = 5
+const PAIRING_LOCKOUT_MS = 5 * 60_000
+
+function safeCodeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8')
+  const bufB = Buffer.from(b, 'utf8')
+  if (bufA.length !== bufB.length) return false
+  return crypto.timingSafeEqual(bufA, bufB)
 }
 
 export const AUDIT_TAIL_LIMIT = 200
@@ -120,7 +134,17 @@ export function admitSender(sender: string, text: string, state: SecurityState):
   }
   const pairingCode = state.pairingCode
   if (state.allowFrom.length === 0 && pairingCode !== undefined) {
-    if (text === pairingCode) {
+    const now = Date.now()
+    if (state.pairingLockedUntil !== undefined && now < state.pairingLockedUntil) {
+      return {
+        state,
+        authorized: false,
+        notice: '⚠️ 配对尝试次数过多，已临时锁定，请稍后再试。',
+        audit: 'pairing-locked-out',
+        consume: true,
+      }
+    }
+    if (safeCodeEqual(text.trim(), pairingCode)) {
       return {
         state: { owner: sender, allowFrom: [...state.allowFrom] },
         authorized: true,
@@ -129,20 +153,27 @@ export function admitSender(sender: string, text: string, state: SecurityState):
         consume: true,
       }
     }
+    const nextAttempts = (state.failedPairingAttempts ?? 0) + 1
+    const lockedUntil = nextAttempts >= MAX_PAIRING_ATTEMPTS ? now + PAIRING_LOCKOUT_MS : undefined
+    const { pairingLockedUntil: _prevLock, ...baseState } = state
+    const nextState: SecurityState =
+      lockedUntil !== undefined
+        ? { ...baseState, failedPairingAttempts: 0, pairingLockedUntil: lockedUntil }
+        : { ...baseState, failedPairingAttempts: nextAttempts }
     if (text.startsWith('/')) {
       return {
-        state,
+        state: nextState,
         authorized: false,
         notice: '⚠️ 未配对。请先在设置页（或插件日志）读取一次性配对码，并把它作为一条消息发送给机器人。',
-        audit: 'awaiting-pairing-code',
+        audit: lockedUntil ? 'pairing-locked-out' : 'awaiting-pairing-code',
         consume: true,
       }
     }
     return {
-      state,
+      state: nextState,
       authorized: false,
       notice: '⚠️ 未配对。请先发送设置页（或插件日志）显示的一次性配对码；普通消息在配对前不会被处理。',
-      audit: 'awaiting-pairing-code',
+      audit: lockedUntil ? 'pairing-locked-out' : 'awaiting-pairing-code',
       consume: true,
     }
   }
