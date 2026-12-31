@@ -4,7 +4,7 @@
 
 **面向 DeepSeek Harness 的多渠道 IM 决策与远程控制桥：跨工作区推送审批/提问卡至聊天软件并直接回复驱动会话**
 
-当前版本 `v0.3.0` · `维护态（Frozen）` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.19.0 || ^24.22.3 || >=26.13.1` · `Apache-2.0`
+当前版本 `v0.3.1` · `维护态（Frozen）` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.19.0 || ^24.22.3 || >=26.13.1` · `Apache-2.0`
 
 **简体中文** · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

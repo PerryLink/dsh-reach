@@ -4,7 +4,7 @@
 
 **DeepSeek Harness용 멀티채널 IM 승인 및 원격 제어 브리지: 모든 워크스페이스의 승인/질문 카드를 메신저로 미러링하고 채팅에서 즉시 응답**
 
-현재 버전 `v0.3.0` · `Frozen` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.19.0 || ^24.22.3 || >=26.13.1` · `Apache-2.0`
+현재 버전 `v0.3.1` · `Frozen` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.19.0 || ^24.22.3 || >=26.13.1` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · **한국어** · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

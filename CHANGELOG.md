@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+- Security: compare pairing codes with `crypto.timingSafeEqual`, lock pairing for 5 minutes after 5 consecutive failures, and satisfy `exactOptionalPropertyTypes` for `pairingLockedUntil`.
+- Docs: standardize 11-language READMEs and add the 11-language README sync gate.
+
 ## [0.3.0] - 2026-12-31
 
 - Feature: add unified multi-channel IM webhook & interactive approval card adapter (`src/adapters/unified-im.ts`) covering Slack, Discord, WeCom, DingTalk, and Telegram with `${credential:REF}` secret enforcement.

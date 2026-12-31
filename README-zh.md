@@ -8,7 +8,7 @@
 
 # dsh-reach
 
-当前版本 `0.3.0`。
+当前版本 `0.3.1`。
 
 最近一次核验：DeepSeek Harness `dsh-v0.4.0-alpha.1`（2026-12-24）。
 
