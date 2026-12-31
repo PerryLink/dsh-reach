@@ -59,47 +59,83 @@ export function validateUnifiedImConfig(config: UnifiedImChannelConfig): {
   return { valid: errors.length === 0, errors }
 }
 
+function escapeSlackMrkdwn(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+function truncateChars(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text
+  if (maxChars <= 3) return text.slice(0, Math.max(0, maxChars))
+  let cut = maxChars - 3
+  if (cut > 0) {
+    const code = text.charCodeAt(cut - 1)
+    if (code >= 0xd800 && code <= 0xdbff) cut -= 1
+  }
+  return `${text.slice(0, cut)}...`
+}
+
+function truncateUtf8Bytes(text: string, maxBytes: number): string {
+  if (Buffer.byteLength(text, 'utf8') <= maxBytes) return text
+  const suffix = '...'
+  const limit = Math.max(0, maxBytes - Buffer.byteLength(suffix, 'utf8'))
+  let out = ''
+  let used = 0
+  for (const ch of text) {
+    const chBytes = Buffer.byteLength(ch, 'utf8')
+    if (used + chBytes > limit) break
+    out += ch
+    used += chBytes
+  }
+  return out + suffix
+}
+
 /** Build a normalized platform-specific approval card payload. */
 export function buildUnifiedApprovalCard(
   platform: UnifiedImPlatform,
   input: UnifiedApprovalCardInput,
 ): Record<string, unknown> {
-  const allowLabel = input.allowLabel ?? 'Approve'
-  const denyLabel = input.denyLabel ?? 'Deny'
-  const token = input.token.trim()
+  const allowLabel = truncateChars(input.allowLabel ?? 'Approve', 40)
+  const denyLabel = truncateChars(input.denyLabel ?? 'Deny', 40)
+  const rawToken = input.token.trim()
+  const tgToken = truncateUtf8Bytes(rawToken, 58) // 'allow:' (6B) + 58B <= 64B Telegram callback_data limit
 
   switch (platform) {
-    case 'slack':
+    case 'slack': {
+      const safeTitle = escapeSlackMrkdwn(input.title)
+      const safeSummary = escapeSlackMrkdwn(input.summary)
+      const safeToken = escapeSlackMrkdwn(rawToken)
+      const sectionText = truncateChars(`*${safeTitle}*\n${safeSummary}\nToken: \`${safeToken}\``, 3000)
       return {
-        text: `${input.title}: ${input.summary}`,
+        text: truncateChars(`${safeTitle}: ${safeSummary}`, 3000),
         blocks: [
           {
             type: 'section',
-            text: { type: 'mrkdwn', text: `*${input.title}*\n${input.summary}\nToken: \`${token}\`` },
+            text: { type: 'mrkdwn', text: sectionText },
           },
           {
             type: 'actions',
             elements: [
-              { type: 'button', text: { type: 'plain_text', text: allowLabel }, value: `allow:${token}`, style: 'primary' },
-              { type: 'button', text: { type: 'plain_text', text: denyLabel }, value: `deny:${token}`, style: 'danger' },
+              { type: 'button', text: { type: 'plain_text', text: allowLabel }, value: `allow:${rawToken}`, style: 'primary' },
+              { type: 'button', text: { type: 'plain_text', text: denyLabel }, value: `deny:${rawToken}`, style: 'danger' },
             ],
           },
         ],
       }
+    }
     case 'discord':
       return {
         embeds: [
           {
-            title: input.title,
-            description: `${input.summary}\nToken: \`${token}\``,
+            title: truncateChars(input.title, 256),
+            description: truncateChars(`${input.summary}\nToken: \`${rawToken}\``, 4096),
           },
         ],
         components: [
           {
             type: 1,
             components: [
-              { type: 2, style: 3, label: allowLabel, custom_id: `allow:${token}` },
-              { type: 2, style: 4, label: denyLabel, custom_id: `deny:${token}` },
+              { type: 2, style: 3, label: allowLabel, custom_id: truncateChars(`allow:${rawToken}`, 100) },
+              { type: 2, style: 4, label: denyLabel, custom_id: truncateChars(`deny:${rawToken}`, 100) },
             ],
           },
         ],
@@ -108,30 +144,30 @@ export function buildUnifiedApprovalCard(
       return {
         msgtype: 'markdown',
         markdown: {
-          content: `**${input.title}**\n${input.summary}\nReply \`allow ${token}\` or \`deny ${token}\`.`,
+          content: truncateUtf8Bytes(`**${input.title}**\n${input.summary}\nReply \`allow ${rawToken}\` or \`deny ${rawToken}\`.`, 4096),
         },
       }
     case 'dingtalk':
       return {
         msgtype: 'actionCard',
         actionCard: {
-          title: input.title,
-          text: `### ${input.title}\n${input.summary}\nToken: \`${token}\``,
+          title: truncateChars(input.title, 256),
+          text: truncateChars(`### ${input.title}\n${input.summary}\nToken: \`${rawToken}\``, 4096),
           btnOrientation: '1',
           btns: [
-            { title: allowLabel, actionURL: `dsh://reach/allow/${token}` },
-            { title: denyLabel, actionURL: `dsh://reach/deny/${token}` },
+            { title: allowLabel, actionURL: `dsh://reach/allow/${rawToken}` },
+            { title: denyLabel, actionURL: `dsh://reach/deny/${rawToken}` },
           ],
         },
       }
     case 'telegram':
       return {
-        text: `${input.title}\n${input.summary}\nToken: ${token}`,
+        text: truncateChars(`${input.title}\n${input.summary}\nToken: ${rawToken}`, 4096),
         reply_markup: {
           inline_keyboard: [
             [
-              { text: allowLabel, callback_data: `allow:${token}` },
-              { text: denyLabel, callback_data: `deny:${token}` },
+              { text: allowLabel, callback_data: `allow:${tgToken}` },
+              { text: denyLabel, callback_data: `deny:${tgToken}` },
             ],
           ],
         },

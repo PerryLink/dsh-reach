@@ -14,6 +14,7 @@
 import crypto from 'node:crypto'
 import type { ChannelAdapter, ChannelCapabilities, ChannelStatus, InboundMessage, OutboundRequest } from '../../channel.ts'
 import type { CredentialProvider, CredentialKey } from '@deepseek-ai/dsh-credentials'
+import { chunkChars } from '../chunk.ts'
 
 /** OpenAPI base; `REACH_QQ_BASE` lets tests point at a fake server. */
 function apiBase(): string {
@@ -145,7 +146,9 @@ export class QqAdapter implements ChannelAdapter {
   async send(request: OutboundRequest): Promise<void> {
     for (const part of request.parts) {
       if (part.type !== 'text') continue
-      await this.options.transport.sendText(request.chatId, part.text)
+      for (const chunk of chunkChars(part.text, 1800)) {
+        await this.options.transport.sendText(request.chatId, chunk)
+      }
     }
   }
 

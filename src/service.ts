@@ -4,7 +4,7 @@
  */
 
 import { Context } from '@deepseek-ai/cordis'
-import { TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { principalOf, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { Bridge } from './bridge.ts'
 import type { ChannelAdapter } from './channel.ts'
 import type { ReachConfigInput, ReachConfigResult, ReachStatus } from './wire.ts'
@@ -33,11 +33,18 @@ export class ReachService extends TypertRemoteService {
     this.security = options.security
   }
 
+  private requireOwner(): void {
+    if (principalOf(this.ctx.invocation) !== undefined) {
+      throw new RemoteError('reach/owner-only', 'dsh-reach remote management is available only to the owner', {})
+    }
+  }
+
   // Wire method `reach/status` — registered by the hand-written TYPERT
   // manifest (src/typert.host.ts); the bundle ships no runtime decorators
   // (the loader resolves strict descriptors from the manifest, mirroring the
   // dsh-talk proven layout).
   status(): ReachStatus {
+    const isViewer = principalOf(this.ctx.invocation) !== undefined
     const channel = this.adapter.status()
     const user = this.bridge.firstUser()
     return {
@@ -53,13 +60,14 @@ export class ReachService extends TypertRemoteService {
       notifyTaskEvents: this.bridge.taskEventsGate() === 'on',
       queueMode: this.bridge.queueMode(),
       channels: [...this.bridge.channelStatuses()],
-      ...(this.security.owner() !== undefined ? { owner: this.security.owner() } : {}),
-      ...(this.security.pairingCode() !== undefined ? { pairingCode: this.security.pairingCode() } : {}),
+      ...(!isViewer && this.security.owner() !== undefined ? { owner: this.security.owner() } : {}),
+      ...(!isViewer && this.security.pairingCode() !== undefined ? { pairingCode: this.security.pairingCode() } : {}),
     }
   }
 
   // Wire method `reach/config`.
   config(input: ReachConfigInput): ReachConfigResult {
+    this.requireOwner()
     if (input.crossSessionNotify !== undefined) this.bridge.setCrossSessionNotify(input.crossSessionNotify)
     if (input.notifyTaskEvents !== undefined) this.bridge.setNotifyTaskEvents(input.notifyTaskEvents)
     if (input.silent !== undefined) this.bridge.setSilent(input.silent)
@@ -70,6 +78,7 @@ export class ReachService extends TypertRemoteService {
 
   // Wire method `reach/relogin`.
   async relogin(signal: AbortSignal): Promise<ReachConfigResult> {
+    this.requireOwner()
     this.loginController?.abort()
     const controller = new AbortController()
     this.loginController = controller
@@ -88,6 +97,7 @@ export class ReachService extends TypertRemoteService {
 
   // Wire method `reach/logout`.
   async logout(): Promise<ReachConfigResult> {
+    this.requireOwner()
     await this.adapter.logout()
     return { ok: true }
   }

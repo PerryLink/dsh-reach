@@ -15,6 +15,7 @@
 import crypto from 'node:crypto'
 import type { ChannelAdapter, ChannelCapabilities, ChannelStatus, InboundMessage, OutboundRequest } from '../../channel.ts'
 import type { CredentialProvider, CredentialKey } from '@deepseek-ai/dsh-credentials'
+import { chunkUtf8 } from '../chunk.ts'
 
 /** Transport seam: production = the webhook transport; tests = a fake. */
 export interface WeComTransport {
@@ -151,7 +152,9 @@ export class WeComAdapter implements ChannelAdapter {
   async send(request: OutboundRequest): Promise<void> {
     for (const part of request.parts) {
       if (part.type !== 'text') continue
-      await this.options.transport.sendText(request.chatId, part.text)
+      for (const chunk of chunkUtf8(part.text, 3500)) {
+        await this.options.transport.sendText(request.chatId, chunk)
+      }
     }
   }
 

@@ -8,6 +8,13 @@
 import { z } from 'zod'
 import type { InvocationDescriptor } from '@deepseek-ai/dsh-typert-protocol'
 
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface RemoteErrorDetailsMap {
+    /** Remote management (config/relogin/logout) is owner-only. */
+    'reach/owner-only': {}
+  }
+}
+
 /**
  * Strict wire codec carrying BOTH published and checkout faces: the
  * `schema` field feeds the npm-published 0.1.5-rc.2 line, `create` feeds the

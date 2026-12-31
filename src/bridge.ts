@@ -597,22 +597,25 @@ export class Bridge {
 
     // Decision capture (narrowed): only decision-shaped replies are consumed.
     const pendings = this.pendingByUser.get(sender) ?? []
-    if (pendings.length > 0) {
-      const trimmed = text.trim()
-      if (isDecisionShaped(trimmed)) {
-        // Single gate for every decision shape: no code, no decision.
-        const verified = verifyDecisionAuth(trimmed, this.deps.config.authCode)
-        if (!verified.ok) {
-          void this.sendText(sender, '⚠️ 需要授权码：请在回复末尾追加 :<授权码>（例：1:<授权码> / P1=1:<授权码> / /rp:<授权码>）。')
-          return
-        }
-        if (/^[12]$/u.test(verified.text) && pendings.length > 1) {
-          void this.sendText(sender, `⚠️ 当前有 ${pendings.length} 张卡待处理，裸回复已拦截。请用编号指定，例如 P1=1 或 P1=Q1=2（/history 可重看）。`)
-          return
-        }
-        if (this.applyDecision(sender, pendings, verified.text)) return
+    const trimmed = text.trim()
+    if (isDecisionShaped(trimmed)) {
+      if (pendings.length === 0) {
+        void this.sendText(sender, '⚠️ 该卡片不存在或已处理。')
+        return
       }
-      // Non-decision text flows to the agent normally (no chat hijack).
+      // Single gate for every decision shape: no code, no decision.
+      const verified = verifyDecisionAuth(trimmed, this.deps.config.authCode)
+      if (!verified.ok) {
+        void this.sendText(sender, '⚠️ 需要授权码：请在回复末尾追加 :<授权码>（例：1:<授权码> / P1=1:<授权码> / /rp:<授权码>）。')
+        return
+      }
+      if (/^[12]$/u.test(verified.text) && pendings.length > 1) {
+        void this.sendText(sender, `⚠️ 当前有 ${pendings.length} 张卡待处理，裸回复已拦截。请用编号指定，例如 P1=1 或 P1=Q1=2（/history 可重看）。`)
+        return
+      }
+      if (this.applyDecision(sender, pendings, verified.text)) return
+      void this.sendText(sender, '⚠️ 该卡片不存在或已处理。')
+      return
     }
 
     if (text.startsWith('/')) {

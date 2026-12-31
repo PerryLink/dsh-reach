@@ -154,10 +154,11 @@ export class WeixinAdapter implements ChannelAdapter {
   private readonly syncBuf: FileSyncBuf
   /** Per-chat latest context_token: the iLink push pass. */
   private readonly contextTokens = new Map<string, string>()
+  private readonly restorePromise: Promise<void>
 
   constructor(private readonly options: WeixinAdapterOptions) {
     this.syncBuf = new FileSyncBuf(options.storageDir)
-    void this.restoreToken()
+    this.restorePromise = this.restoreToken().catch(() => undefined)
   }
 
   private async restoreToken(): Promise<void> {
@@ -182,7 +183,14 @@ export class WeixinAdapter implements ChannelAdapter {
 
   start(signal: AbortSignal, onMessage: (message: InboundMessage) => void, onSessionInvalid: () => void): void {
     const token = readSessionToken(this)
-    if (!token) return
+    if (!token) {
+      void this.restorePromise.then(() => {
+        if (signal.aborted || this.monitorRunning) return
+        if (readSessionToken(this)) this.start(signal, onMessage, onSessionInvalid)
+      })
+      return
+    }
+    if (this.monitorRunning) return
     this.monitorRunning = true
     this.phase = 'logged-in'
     this.lastError = undefined

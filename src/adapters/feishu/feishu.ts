@@ -11,6 +11,7 @@
 
 import type { ChannelAdapter, ChannelCapabilities, ChannelStatus, InboundMessage, OutboundRequest } from '../../channel.ts'
 import type { CredentialProvider, CredentialKey } from '@deepseek-ai/dsh-credentials'
+import { chunkChars } from '../chunk.ts'
 
 /** Transport seam: production = the Lark WS SDK; tests = a fake. */
 export interface LarkTransport {
@@ -139,8 +140,10 @@ export class FeishuAdapter implements ChannelAdapter {
   async send(request: OutboundRequest): Promise<void> {
     for (const part of request.parts) {
       if (part.type !== 'text') continue
-      const content = JSON.stringify({ text: part.text })
-      await this.options.transport.sendMessage('chat_id', request.chatId, 'text', content)
+      for (const chunk of chunkChars(part.text, 3500)) {
+        const content = JSON.stringify({ text: chunk })
+        await this.options.transport.sendMessage('chat_id', request.chatId, 'text', content)
+      }
     }
   }
 

@@ -169,7 +169,14 @@ export async function apiPost(params: PostParams): Promise<Record<string, unknow
       })
       clearTimeout(timer)
       const text = await res.text()
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${text}`)
+      if (!res.ok) {
+        const httpErr = new Error(`HTTP ${res.status}: ${text}`) as Error & { retryable?: boolean; status?: number }
+        httpErr.status = res.status
+        if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) {
+          httpErr.retryable = true
+        }
+        throw httpErr
+      }
       const parsed = (text.trim() ? JSON.parse(text) : {}) as Record<string, unknown>
       if (isSessionTimeoutApiBody(parsed)) {
         throw new SessionTimeoutError(typeof parsed['errmsg'] === 'string' ? parsed['errmsg'] : 'session timeout')
@@ -177,7 +184,7 @@ export async function apiPost(params: PostParams): Promise<Record<string, unknow
       return parsed
     } catch (err: unknown) {
       clearTimeout(timer)
-      const error = err as { name?: string }
+      const error = err as { name?: string; retryable?: boolean }
       // AbortError sentinel: the long-poll timed out, no messages.
       if (error?.name === 'AbortError') return { ret: 0, msgs: [] }
       // Session timeout: skip retries — the token is rejected server-side.
@@ -187,7 +194,7 @@ export async function apiPost(params: PostParams): Promise<Record<string, unknow
       }
       lastError = err
       const isLastAttempt = attempt >= retries
-      if (isLastAttempt || !isRetryableNetworkError(err)) break
+      if (isLastAttempt || (!isRetryableNetworkError(err) && !error?.retryable)) break
       const delayMs = baseDelayMs * 2 ** attempt
       console.error(`apiPost ${endpoint} failed (attempt ${attempt + 1}/${maxAttempts}), retrying in ${delayMs}ms: ${String(err)}`)
       await sleep(delayMs)
