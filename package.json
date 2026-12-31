@@ -39,10 +39,8 @@
     "SECURITY.md",
     "THIRD_PARTY_NOTICES.md",
     "README.md",
-    "README-zh.md",
-    "README-es.md",
-    "README-pt.md",
-    "README-hi.md",
+    "README-*.md",
+    "docs/assets/*.svg",
     "LICENSE",
     "icon.svg",
     "locale/*.json"
@@ -294,7 +292,7 @@
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
     "check:contract-drift": "node scripts/check-contract-drift.mjs",
     "check:credential-leak": "node scripts/check-credential-leak.mjs",
-    "check": "pnpm run lint && pnpm test"
+    "check": "pnpm run lint && pnpm test && pnpm run check:readmes"
   },
   "license": "Apache-2.0",
   "funding": {

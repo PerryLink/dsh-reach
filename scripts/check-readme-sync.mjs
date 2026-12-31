@@ -1,5 +1,4 @@
-// check-readme-sync.mjs — the five READMEs must exist and carry the same
-// version header and the canonical install line (the CI 标配 README 声明).
+// Multi-language README sync gate (11 languages) for dsh-reach.
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,21 +7,95 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
 const version = pkg.version
 
-const files = ['README.md', 'README-zh.md', 'README-es.md', 'README-pt.md', 'README-hi.md']
+const FILES = [
+  'README.md',
+  'README-en.md',
+  'README-zh-TW.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
+const INSTALL_COMMAND = 'dsh plugin --profile web add dsh-reach'
+const CONFIG_HEADING_RE = /^##\s+(Configuration|配置|設定|配置說明|設定と構成|설정|कॉन्फ़िगरेशन|Configuración|Configuração|Konfiguration|Конфигурация)(?=\s|$)/iu
+
 const failures = []
-for (const file of files) {
-  const full = path.join(root, file)
-  if (!existsSync(full)) {
-    failures.push(`${file} missing`)
-    continue
+const read = (file) => {
+  const filePath = path.join(root, file)
+  if (!existsSync(filePath)) {
+    failures.push(`${file} is missing`)
+    return ''
   }
-  const text = readFileSync(full, 'utf8')
-  if (!text.includes(`# dsh-reach`)) failures.push(`${file} missing the # dsh-reach heading`)
-  if (!text.includes(`dsh plugin --profile web add dsh-reach`)) failures.push(`${file} missing the canonical dsh plugin install line`)
-  if (!text.includes(`${version}`)) failures.push(`${file} missing the ${version} version stamp`)
+  return readFileSync(filePath, 'utf8')
 }
+
+const sectionCount = (text) => (text.match(/^## /gmu) ?? []).length
+
+const configKeysOf = (text) => {
+  const lines = text.split(/\r?\n/u)
+  const start = lines.findIndex(line => CONFIG_HEADING_RE.test(line))
+  if (start === -1) return []
+  const end = lines.findIndex((line, index) => index > start && /^##\s+/u.test(line))
+  const section = lines.slice(start, end === -1 ? undefined : end)
+  const keys = []
+  let headerSeen = false
+  for (const line of section) {
+    if (!line.startsWith('|')) continue
+    const cells = line.split('|').map(cell => cell.trim())
+    const key = cells[1]
+    if (key === undefined || key === '' || /^:?-+:?$/u.test(key)) continue
+    if (!headerSeen) {
+      headerSeen = true
+      continue
+    }
+    const tokens = [...key.matchAll(/`([^`]+)`/gu)].map(match => match[1])
+    if (tokens.length > 0) keys.push(...tokens)
+    else keys.push(key)
+  }
+  return keys
+}
+
+const contents = FILES.map(read)
+const source = contents[0]
+if (source === undefined || source === '') process.exit(1)
+const expectedSections = sectionCount(source)
+const expectedKeys = configKeysOf(source)
+if (expectedKeys.length === 0) failures.push('README.md: could not parse any configuration keys')
+
+for (let index = 0; index < FILES.length; index++) {
+  const file = FILES[index]
+  const text = contents[index]
+  if (text === undefined || text === '') continue
+  if (!text.includes('# dsh-reach')) {
+    failures.push(`${file}: missing the # dsh-reach heading`)
+  }
+  if (sectionCount(text) !== expectedSections) {
+    failures.push(`${file}: ${sectionCount(text)} '## ' sections, expected ${expectedSections}`)
+  }
+  if (!text.includes(INSTALL_COMMAND)) {
+    failures.push(`${file}: missing the install command`)
+  }
+  if (!text.includes(`${version}`)) {
+    failures.push(`${file}: missing the ${version} version stamp`)
+  }
+  for (const sibling of FILES) {
+    if (sibling === file) continue
+    if (!text.includes(`(${sibling})`)) {
+      failures.push(`${file}: missing language switcher link to ${sibling}`)
+    }
+  }
+  for (const key of expectedKeys) {
+    if (!text.includes(`\`${key}\``)) failures.push(`${file}: missing the config key \`${key}\``)
+  }
+}
+
 if (failures.length > 0) {
-  console.error(failures.join('\n'))
+  console.error('readme-sync failed:')
+  for (const failure of failures) console.error(`  - ${failure}`)
   process.exit(1)
 }
-console.log(`readme-sync: ${files.length} READMEs aligned on v${version}`)
+console.log(`readme-sync: all ${FILES.length} READMEs aligned on v${version} (${expectedSections} sections, ${expectedKeys.length} config keys)`)

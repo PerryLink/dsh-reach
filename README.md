@@ -1,305 +1,102 @@
-> **状态：已冻结 / 合并收口（Frozen）** — 自 `2026-10-05` 起不再新增特性，触达通知能力已规划并入 `dsh-phone-inbox`。现有安装继续可用，窗口期内仅做兼容性与真实故障修复（不执行 `npm unpublish`）。
-
 <div align="center">
-
-  <img src="docs/assets/dsh-reach-settings-real.png" width="100%" alt="Real DSH Web UI screenshot: Settings → IM Bridge, the dsh-reach bridge panel (channel phase logged-out, per-channel status, pending/outbound counters, switches, allowlist; 0.1.33)">
-
-*Real DSH Web UI screenshot: Settings → IM Bridge, the `settings.section` (id `reach`) this plugin registers, on dsh-v0.3.0-rc.1 (1440×900, captured 2026-12-13): live channel phases, pending-card and outbound counters, silent/cross-session/task-event switches, busy-delivery mode, allowlist field and the Save / Re-scan QR / Log out actions.*
 
 # dsh-reach
 
-**Multi-channel decision & remote-control bridge for DeepSeek Harness (DSH).**
+**面向 DeepSeek Harness 的多渠道 IM 决策与远程控制桥：跨工作区推送审批/提问卡至聊天软件并直接回复驱动会话**
 
-Pushes any workspace's approval/question cards to IM channels (WeChat iLink, Telegram, Feishu — plus QQ/DingTalk/WeCom v2 drop-in foundations and `0.3.0` unified Slack/Discord/WeCom/DingTalk/Telegram webhook & card adapter) and answers them from chat, with a session console, per-channel security, and an open push service.
+当前版本 `v0.3.0` · `维护态（Frozen）` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.19.0 || ^24.22.3 || >=26.13.1` · `Apache-2.0`
 
-**English** · [简体中文](README-zh.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
-
-[![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE) [![npm](https://img.shields.io/npm/v/dsh-reach?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-reach) [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-reach/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-reach/actions/workflows/ci.yml) [![Node](https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?style=flat-square&labelColor=2B3245)](#compatibility) [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-reach?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-reach?ref=badge) [![Gitee](https://img.shields.io/badge/Gitee-mirror-C71D23?style=flat-square&labelColor=2B3245&logo=gitee)](https://gitee.com/perrylink/dsh-reach)
-
-```sh
-dsh plugin --profile web add dsh-reach
-```
+**简体中文** · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
 
+> **维护状态（已冻结 / Frozen）**：自 `2026-10-05` 起不再新增特性，仅保留兼容性与真实故障修复（已对齐 `0.4.1-alpha.1`）；新部署建议优先关注合并收口后的 `dsh-phone-inbox`。
+
 <!-- automd:compat -->
-> **Compatibility**: DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` (aligned with `0.4.1-alpha.1` & PTC default mode) · Node.js `^24.22.3 || >=26.13.1` · License `Apache-2.0` · Last verified `dsh-v0.4.1-alpha.1` (2026-12-29)
+> 兼容性：DSH `>=0.4.0-rc.1 <0.5.0-0`（已对齐 `0.4.1-alpha.1` 与 PTC 默认模式） · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · 最近核验 `dsh-v0.4.1-alpha.1`（2026-12-29）
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
-> npm 累计下载量：**12,927**（2026-09-03 至 2026-12-21，[官方 API 核验](https://api.npmjs.org/downloads/point/2026-09-03:2026-12-21/dsh-reach)；npm 官方口径，含 CI/镜像/爬虫）
+> npm 累计下载量：**12,927**（2026-09-03 至 2026-12-21，npm 官方口径）
 <!-- /automd:npm-downloads -->
 
-## Install
+## 痛点与定位
+
+离开电脑时，DSH 会话一旦卡在工具审批或提问卡片上就会停滞不前。`dsh-reach` 监听任意工作区的 `approval/request` 与 `user-questions/request`，将卡片以稳定的 `#token` 与 `P{n}` 编号镜像推送到微信 iLink、Telegram、飞书以及 `0.3.0` 统一适配器支持的 Slack/Discord/企业微信/钉钉，让你在手机聊天框回复 `1`/`2` 或 `/rp`、`/rq` 即可与 Web GUI 同步落锤。
+
+- **跨工作区决策镜像**：首个回复者胜出（GUI 与 IM 竞态一致），支持批量回复（如 `P1=1 P2=2`、`P1=Q1=2`）与可选决策口令 `authCode`（`:<code>`）。
+- **默认 Fail-Closed 配对防爆破**：默认无人拥有权限；除 `allowFrom` 白名单外，仅在白名单为空时允许通过日志/设置页打印的一次性配对码完成绑定，采用 `crypto.timingSafeEqual` 常量时间比对与 5 次失败 / 5 分钟锁定。
+- **会话控制台与开放推送服务**：提供 `/status`、`/silent`、`/tasks`、`/enter`、`/stop` 等聊天命令、`reach_send` 主动推送工具、`ctx.reachChannels` 渠道注册表以及可选的本地回环 `POST /reach/api/push` 接口。
+
+## 架构与数据流
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-reach-flow-v5-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/dsh-reach-flow-v5-light.svg">
+  <img alt="dsh-reach 多渠道 IM 决策与远程控制桥架构图" src="docs/assets/dsh-reach-flow-v5-light.svg" width="100%">
+</picture>
+
+1. **宿主事件镜像层**：通过 `ctx.on()` 无干扰监听 `approval/request`、`user-questions/request`（均经 `next()` 委托不阻断其他插件），按渠道优先级格式化为带 `#token` 与 `P{n}` 的决策卡片。
+2. **安全鉴权与限流层**：所有入站消息先核验 `allowFrom` 白名单或配对状态（含防爆破锁定），可选校验 `authCode`，出站受 `maxQueue` / `sendBudget` / `windowSec` 与摘要窗口 `digestSec` 节流。
+3. **原生回写与会话控制层**：解析后的回复直接写回原生 pending waterfall，聊天命令驱动目标会话或切入静默模式，Web UI **Settings → Plugins → IM Bridge** 提供二维码重扫、登出与开关管理。
+
+## 3 分钟上手
+
+### 1. 安装插件
 
 ```bash
-# npm channel (published releases)
 dsh plugin --profile web add dsh-reach
-
-# git channel (latest main)
-dsh plugin --profile web add github:PerryLink/dsh-reach
 ```
 
-Restart DSH after installation (bundle patches apply at startup).
+安装后重启 DSH 使 `cordis.patch.yml` 生效。
 
-## What is dsh-reach?
+### 2. 完成配对并回复审批卡
 
-![Workflow diagram for dsh-reach: install → open panel → act.](docs/assets/dsh-reach-flow.svg)
+在 DSH Web GUI 打开 **Settings → Plugins → IM Bridge** 扫码或配置渠道 Token，将日志/设置页显示的一次性配对码发送给机器人完成绑定；收到待审批卡片后直接回复：
 
-*Workflow overview: install → open panel → act. The examples below use the real command surface.*
-
-## Maintenance status: 🧊 FROZEN
-
-> **Frozen on 2026-10-05. No new features.** Existing installs continue working and receive compatibility/bug fixes only (including DSH `0.4.1-alpha.1` alignment). For new multi-channel IM deployments, see [`@xmanrui/dsh-im`](https://github.com/xmanrui/dsh-im) or PerryLink's consolidated `dsh-phone-inbox`.
-
-## Compatibility
-
-| Surface | Status |
-|---|---|
-| Harness | DeepSeek Harness `>=0.4.0-rc.1 <0.5.0-0` (verified for `0.4.0-rc.1` and `0.4.1-alpha.1`, including default PTC `run_code` mode). |
-| Node | `^24.22.3 \|\| >=26.13.1` |
-
-## Features (Phase 1)
-
-- **Cross-session decision push**: approval/question cards from ANY workspace
-  are mirrored to WeChat (iLink/ClawBot) with stable `#token` ids and `P{n}`
-  numbering; reply `1`/`2`, `P1=1 P2=2`, `P1=Q1=2`, or `/rp` `/rq` — answered
-  through the native pending waterfall (first reply wins with the GUI).
-- **Fail-closed security**: nobody is authorized by default. An owner is only
-  produced from the allowlist, or — while the allowlist is empty — by sending
-  the one-time pairing code printed to the plugin log / settings page; the
-  first sender alone never becomes the owner. Unknown senders are audited and
-  cannot reach the agent or answer a card.
-- **Session console**: `/status /silent /notify /tasks /enter /history /stop
-  /next /help` plus native DSH command passthrough.
-- **Proactive push**: the `reach_send` tool (text only; an optional `filePath`
-  is path-checked and appended to the text, the file itself is not uploaded);
-  rate budget + FIFO re-queue; silent mode; background completion notices.
-- **Settings tab**: Settings → Plugins → IM Bridge (status, switches,
-  re-scan/logout).
-- **Open channel registry**: third-party plugins register a channel via
-  `ctx.get('reachChannels').registerChannel({ id, adapter, priority,
-  ownsChatId, startMonitor })`; routing, outbound, and monitor lifecycle are
-  all bridge-owned (QQ/DingTalk/WeCom ride this same path).
-
-### Sender identity and group chats
-
-On Telegram, Feishu, QQ, DingTalk and WeCom the bridge's `sender` is the
-channel-scoped **chat/conversation id**, not the individual member. In a group
-chat every member therefore shares one identity: if you allowlist or pair a
-group, any member of that group can approve/deny cards and drive the session.
-Configure the allowlist per chat and only add chats whose every member you
-trust. WeChat iLink direct chats use the user's own id.
-
-### Examples
-
-![dsh-reach: real terminal run](docs/assets/dsh-reach-demo.gif)
-
-*Illustrative mockup: frames assembled programmatically from real command output in this repository — not a screenshot. The hero PNG above is a real DSH Web UI screenshot.*
-
-These are the plugin's real entry points; install once, then call one.
-
-#### Detailed example
-
-**Command**
-
-~~~sh
+```text
+1
+P1=1 P2=2
 /rp
-~~~
-
-**Output**
-
-~~~text
-已拒绝 2 张权限卡。
-~~~
-
-*Observed from `tests/bridge.spec.ts:167-174; src/bridge.ts:594-598`*
-
-#### Failure branch
-
-**Input**
-
-~~~text
-/rp while 2 approval cards are pending
-~~~
-
-**Output**
-
-~~~text
-已拒绝 2 张权限卡。
-~~~
-
-*Observed from `plugins/dsh-reach/tests/bridge.spec.ts:167-174; plugins/dsh-reach/src/bridge.ts:594-598; plugins/dsh-reach/README.md:121-136`*
-
-#### Brief examples
-
-- `/rq`
-
-## Configuration
-
-The profile row accepts these keys (Schemastery-validated; invalid values fail
-the load loudly):
-
-| Key | Default | Description |
-|---|---|---|
-| `crossSessionNotify` | `true` | Push decision cards from ANY workspace/session (master switch) |
-| `notifyTaskEvents` | `false` | Background task finished/errored notifications |
-| `cardTimeoutSec` | `1800` | Decision-card soft timeout in seconds (`0` = wait forever) |
-| `approvalOnTimeout` | `delegate` | Timed-out card policy: `delegate` (GUI chain) / `reject` / `wait` |
-| `textChunkLimit` | `4000` | Long reply chunk limit per message, in characters |
-| `silent` | `false` | Only final replies, no per-step streaming |
-| `cwd` | `''` | Default working directory for new IM sessions ('' = host cwd) |
-| `baseUrl` / `cdnBaseUrl` / `botType` | iLink defaults | WeChat gateway, media CDN, bot type |
-| `allowFrom` | `[]` | Sender allowlist, merged with the persisted list (empty = pairing code required) |
-| `queueMode` | `queue` | Busy delivery: `queue` or `steer` |
-| `maxQueue` / `sendBudget` / `windowSec` | `50` / `10` / `60` | Queue cap, per-window send budget, window seconds |
-| `denyUnauthorized` | `false` | Silently ignore (true) or notice (false) unknown senders |
-| `authCode` | `''` | Optional decision code: every approval/question reply (`1`, `P1=1`, `/rp`, natural language…) must end with `:<code>` |
-| `digestSec` | `300` | Digest window in seconds (`0` disables the digest) |
-| `pushToken` | `''` | Bearer token for `POST /reach/api/push`; empty **disables the HTTP route** (the in-process `ctx.reachPush` service stays available) |
-| `telegramToken` | `''` | Telegram bot token for the Telegram channel |
-
-## Development
-
-```bash
-pnpm install
-pnpm run typecheck && pnpm run typecheck:ci && pnpm test
-pnpm run build && pnpm run verify:self-contained && pnpm run verify:artifacts
-pnpm run check:readmes && pnpm pack
+/rq
 ```
 
-### Install from the DSH Desktop Market
+## 命令与能力清单
 
-All PerryLink plugins are browsable in the built-in DSH Desktop Market: **Market → Sources → add source → paste** `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` **→ select it**. Installation still goes through the Market's npm-identity verification and your confirmation.
+| 表面 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `1` / `2` / `P1=1` | 卡片回复 | 直接批准、拒绝或回答待决审批/提问卡（支持批量编号） |
+| `/rp` / `/rq` | 聊天命令 | 批量拒绝全部待决权限卡 / 待决提问卡 |
+| `/status` / `/tasks` / `/history` | 聊天命令 | 查看桥接状态、后台任务列表与最近会话记录 |
+| `/silent` / `/notify` / `/enter` / `/stop` | 聊天命令 | 切换静默推送、进入指定会话或中止当前运行 |
+| `reach_send` | 工具 | 主动发送文本通知（支持受路径校验的 `filePath` 文本附加，不上传文件） |
+| `POST /reach/api/push` | HTTP 接口 | 仅在 `pushToken` 非空时启用，限本机回环 + Bearer Token + 64 KiB 上限 |
+| **Settings → Plugins → IM Bridge** | Web UI | 渠道在线阶段、待决计数、开关、白名单与重扫/登出操作 |
 
-## Interoperability with other DSH plugins
+## 配置
 
-Verified against **DSH `0.4.0-alpha.1`** (the runtime this README ships for) and the high-star plugin set surveyed on 2026-10-05.
+以下 16 项配置键由 Schemastery 校验（非法值会在加载阶段直接报错）：
 
-This plugin **does not interfere** with other plugins, including the widely installed high-star ones:
+| 配置键 | 默认值 | 说明 |
+| :--- | :--- | :--- |
+| `crossSessionNotify` | `true` | 是否推送任意工作区/会话的审批与提问卡（总开关） |
+| `notifyTaskEvents` | `false` | 是否推送后台任务完成或异常通知 |
+| `cardTimeoutSec` | `1800` | 决策卡片软超时时间（秒，`0` 表示无限等待） |
+| `approvalOnTimeout` | `delegate` | 卡片超时策略：`delegate`（交回 GUI）/ `reject` / `wait` |
+| `textChunkLimit` | `4000` | 单条长消息自动分片的字符上限 |
+| `silent` | `false` | 静默模式：仅推送最终回复，不流式推送中间步骤 |
+| `cwd` | `""` | 通过 IM 新建会话时的默认工作目录（空字符串沿用宿主 cwd） |
+| `baseUrl` | iLink 默认值 | 微信 iLink 网关地址（可与 `cdnBaseUrl` / `botType` 协同配置） |
+| `allowFrom` | `[]` | 发送者白名单（与持久化列表合并；为空时强制一次性配对码） |
+| `queueMode` | `queue` | 会话忙碌时的消息投递模式：`queue` 或 `steer` |
+| `maxQueue` | `50` | 出站队列上限（配合 `sendBudget` / `windowSec` 控频） |
+| `denyUnauthorized` | `false` | 遇到未授权发送者时静默忽略（`true`）或返回提示（`false`） |
+| `authCode` | `""` | 可选决策口令：开启后所有审批/提问回复必须以 `:<code>` 结尾 |
+| `digestSec` | `300` | 通知聚合摘要窗口（秒，`0` 关闭摘要） |
+| `pushToken` | `""` | `POST /reach/api/push` 的 Bearer Token（为空时完全禁用该路由） |
+| `telegramToken` | `""` | Telegram 渠道的 Bot Token |
 
-- **No tool-name collision.** Every tool is namespaced; no bare name owned by a shipped tool or another plugin is registered.
-- **No service-key collision.** It provides `reach`, `reachChannels`, `reachPush`; those keys are not a built-in seam and are not provided by any surveyed high-star plugin.
-- **No slot collision.** It registers no client slot key, so it cannot contend for a `shadows-shipped-ui` seat.
-- **One explicit HTTP route.** `POST /reach/api/push` is registered only when
-  `pushToken` is non-empty; it accepts loopback sources only, requires the
-  matching Bearer token, and caps the body at 64 KiB. With the default empty
-  `pushToken` no route is registered at all.
-- **No patch-layer collision.** The bundle patch only `insert`s its own row; it never overrides a built-in row's `config`.
-- **No global mutation.** It does not patch prototypes, rewrite `process.env`, or replace the global fetch dispatcher.
+## 安全边界与开发验证
 
-**Shared event listeners are non-interfering by construction.** It observes the ordering-sensitive events `approval/request`, `user-questions/request` with `ctx.on()` — Cordis's broadcast registration, where every listener runs and none can starve another. **Every listener here delegates through `next()`**, so the chain is never short-circuited, and a mutation is applied to the value `next()` produced rather than returned in its place:
-
-Static evidence: `dsh-plugin-doctor` K10–K13 report `pass` for every check on this repository.
-
-## PerryLink DSH Plugin Family
-
-This project is part of the DeepSeek Harness plugin family from [PerryLink](https://github.com/PerryLink). The roster stays collapsed below so every README keeps a short first screen; expand it to see every row and its status.
-
-<details>
-<summary>Expand all plugins</summary>
-
-| Plugin | Status |
-|---|---|
-| **[dsh-aqua-input-check](https://github.com/PerryLink/dsh-aqua-input-check)** |  |
-| **[dsh-archive-check](https://github.com/PerryLink/dsh-archive-check)** |  |
-| **[dsh-auto-review](https://github.com/PerryLink/dsh-auto-review)** |  |
-| **[dsh-autotier](https://github.com/PerryLink/dsh-autotier)** | 🧊 FROZEN — see the repo README |
-| **[dsh-bid-ca-precheck](https://github.com/PerryLink/dsh-bid-ca-precheck)** |  |
-| **[dsh-bid-qual-check](https://github.com/PerryLink/dsh-bid-qual-check)** |  |
-| **[dsh-cert-mcp](https://github.com/PerryLink/dsh-cert-mcp)** | 🧊 FROZEN — see the repo README |
-| **[dsh-checkpoint-rewind](https://github.com/PerryLink/dsh-checkpoint-rewind)** |  |
-| **[dsh-claude-move](https://github.com/PerryLink/dsh-claude-move)** | 🧊 FROZEN — see the repo README |
-| **[dsh-click](https://github.com/PerryLink/dsh-click)** |  |
-| **[dsh-clinic](https://github.com/PerryLink/dsh-clinic)** |  |
-| **[dsh-codemod](https://github.com/PerryLink/dsh-codemod)** |  |
-| **[dsh-community-bench](https://github.com/PerryLink/dsh-community-bench)** | 🧊 FROZEN — see the repo README |
-| **[dsh-composer-history](https://github.com/PerryLink/dsh-composer-history)** |  |
-| **[dsh-contract-stance](https://github.com/PerryLink/dsh-contract-stance)** |  |
-| **[dsh-customs-doc-check](https://github.com/PerryLink/dsh-customs-doc-check)** |  |
-| **[dsh-data-quality](https://github.com/PerryLink/dsh-data-quality)** |  |
-| **[dsh-defend](https://github.com/PerryLink/dsh-defend)** | 🧊 FROZEN — see the repo README |
-| **[dsh-demurrage-ledger](https://github.com/PerryLink/dsh-demurrage-ledger)** |  |
-| **[dsh-dida](https://github.com/PerryLink/dsh-dida)** |  |
-| **[dsh-doublecheck](https://github.com/PerryLink/dsh-doublecheck)** |  |
-| **[dsh-draw](https://github.com/PerryLink/dsh-draw)** | 🧊 FROZEN — see the repo README |
-| **[dsh-drill-script-check](https://github.com/PerryLink/dsh-drill-script-check)** |  |
-| **[dsh-eia-guide-check](https://github.com/PerryLink/dsh-eia-guide-check)** |  |
-| **[dsh-emergency-plan](https://github.com/PerryLink/dsh-emergency-plan)** |  |
-| **[dsh-essay-rubric-check](https://github.com/PerryLink/dsh-essay-rubric-check)** |  |
-| **[dsh-evidence-check](https://github.com/PerryLink/dsh-evidence-check)** |  |
-| **[dsh-export-ctl-check](https://github.com/PerryLink/dsh-export-ctl-check)** |  |
-| **[dsh-fast](https://github.com/PerryLink/dsh-fast)** |  |
-| **[dsh-fmea-table-check](https://github.com/PerryLink/dsh-fmea-table-check)** |  |
-| **[dsh-forecast-penalty](https://github.com/PerryLink/dsh-forecast-penalty)** |  |
-| **[dsh-fund-research](https://github.com/PerryLink/dsh-fund-research)** |  |
-| **[dsh-github-bot](https://github.com/PerryLink/dsh-github-bot)** |  |
-| **[dsh-gongwen-flow-check](https://github.com/PerryLink/dsh-gongwen-flow-check)** |  |
-| **[dsh-gongwen-word-check](https://github.com/PerryLink/dsh-gongwen-word-check)** |  |
-| **[dsh-guard-plan-qc](https://github.com/PerryLink/dsh-guard-plan-qc)** |  |
-| **[dsh-hazchem-check](https://github.com/PerryLink/dsh-hazchem-check)** |  |
-| **[dsh-hazplan-check](https://github.com/PerryLink/dsh-hazplan-check)** |  |
-| **[dsh-hidden-risk-map](https://github.com/PerryLink/dsh-hidden-risk-map)** |  |
-| **[dsh-hs-classify](https://github.com/PerryLink/dsh-hs-classify)** |  |
-| **[dsh-icd-rule-check](https://github.com/PerryLink/dsh-icd-rule-check)** |  |
-| **[dsh-industry-research](https://github.com/PerryLink/dsh-industry-research)** |  |
-| **[dsh-lawcite-adapter](https://github.com/PerryLink/dsh-lawcite-adapter)** |  |
-| **[dsh-laya](https://github.com/PerryLink/dsh-laya)** |  |
-| **[dsh-lc-doc-check](https://github.com/PerryLink/dsh-lc-doc-check)** |  |
-| **[dsh-learning-gap-check](https://github.com/PerryLink/dsh-learning-gap-check)** |  |
-| **[dsh-library](https://github.com/PerryLink/dsh-library)** |  |
-| **[dsh-local-ai](https://github.com/PerryLink/dsh-local-ai)** |  |
-| **[dsh-lsp-actions](https://github.com/PerryLink/dsh-lsp-actions)** |  |
-| **[dsh-mask](https://github.com/PerryLink/dsh-mask)** |  |
-| **[dsh-mcp-panel](https://github.com/PerryLink/dsh-mcp-panel)** |  |
-| **[dsh-medrec-qc](https://github.com/PerryLink/dsh-medrec-qc)** |  |
-| **[dsh-memento](https://github.com/PerryLink/dsh-memento)** |  |
-| **[dsh-nsfc-form-check](https://github.com/PerryLink/dsh-nsfc-form-check)** |  |
-| **[dsh-nurse-record-check](https://github.com/PerryLink/dsh-nurse-record-check)** |  |
-| **[dsh-observe](https://github.com/PerryLink/dsh-observe)** |  |
-| **[dsh-origin-rvc-check](https://github.com/PerryLink/dsh-origin-rvc-check)** |  |
-| **[dsh-ota-review-check](https://github.com/PerryLink/dsh-ota-review-check)** |  |
-| **[dsh-output-styles](https://github.com/PerryLink/dsh-output-styles)** |  |
-| **[dsh-paper-doc-adapter](https://github.com/PerryLink/dsh-paper-doc-adapter)** |  |
-| **[dsh-param-repair](https://github.com/PerryLink/dsh-param-repair)** |  |
-| **[dsh-permission-rules](https://github.com/PerryLink/dsh-permission-rules)** |  |
-| **[dsh-permit-report-check](https://github.com/PerryLink/dsh-permit-report-check)** |  |
-| **[dsh-phocinae](https://github.com/PerryLink/dsh-phocinae)** |  |
-| **[dsh-phone-inbox](https://github.com/PerryLink/dsh-phone-inbox)** |  |
-| **[dsh-pipeline-check](https://github.com/PerryLink/dsh-pipeline-check)** |  |
-| **[dsh-pleading-draft](https://github.com/PerryLink/dsh-pleading-draft)** |  |
-| **[dsh-policy-brief-draft](https://github.com/PerryLink/dsh-policy-brief-draft)** |  |
-| **[dsh-power-loss-split](https://github.com/PerryLink/dsh-power-loss-split)** |  |
-| **[dsh-power-ticket-check](https://github.com/PerryLink/dsh-power-ticket-check)** |  |
-| **[dsh-ppap-check](https://github.com/PerryLink/dsh-ppap-check)** |  |
-| **[dsh-primer](https://github.com/PerryLink/dsh-primer)** |  |
-| **[dsh-protest-deadline](https://github.com/PerryLink/dsh-protest-deadline)** |  |
-| **[dsh-railway-window](https://github.com/PerryLink/dsh-railway-window)** |  |
-| **[dsh-reach](https://github.com/PerryLink/dsh-reach)** | 🧊 FROZEN — see the repo README |
-| **[dsh-repair-order-qc](https://github.com/PerryLink/dsh-repair-order-qc)** |  |
-| **[dsh-research-report](https://github.com/PerryLink/dsh-research-report)** |  |
-| **[dsh-review-reply-check](https://github.com/PerryLink/dsh-review-reply-check)** |  |
-| **[dsh-rulefile-check](https://github.com/PerryLink/dsh-rulefile-check)** |  |
-| **[dsh-safety-brief-check](https://github.com/PerryLink/dsh-safety-brief-check)** |  |
-| **[dsh-scaffold](https://github.com/PerryLink/dsh-scaffold)** |  |
-| **[dsh-score](https://github.com/PerryLink/dsh-score)** |  |
-| **[dsh-security-pack](https://github.com/PerryLink/dsh-security-pack)** |  |
-| **[dsh-session-pin](https://github.com/PerryLink/dsh-session-pin)** | 🚫 RETIRED — see the repo README |
-| **[dsh-session-sync](https://github.com/PerryLink/dsh-session-sync)** |  |
-| **[dsh-site-log-check](https://github.com/PerryLink/dsh-site-log-check)** |  |
-| **[dsh-soe-decision-check](https://github.com/PerryLink/dsh-soe-decision-check)** |  |
-| **[dsh-soilwater-check](https://github.com/PerryLink/dsh-soilwater-check)** |  |
-| **[dsh-sop-sync-check](https://github.com/PerryLink/dsh-sop-sync-check)** |  |
-| **[dsh-spc-gbt-adapter](https://github.com/PerryLink/dsh-spc-gbt-adapter)** |  |
-| **[dsh-talk](https://github.com/PerryLink/dsh-talk)** |  |
-| **[dsh-team-rooms](https://github.com/PerryLink/dsh-team-rooms)** | 🚫 RETIRED — see the repo README |
-| **[dsh-tender-extract](https://github.com/PerryLink/dsh-tender-extract)** |  |
-| **[dsh-tender-matrix](https://github.com/PerryLink/dsh-tender-matrix)** |  |
-| **[dsh-test-drive](https://github.com/PerryLink/dsh-test-drive)** |  |
-| **[dsh-warranty-calc](https://github.com/PerryLink/dsh-warranty-calc)** |  |
-
-</details>
-
-## License
-
-Apache-2.0. Third-party notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **群聊身份与回环限制**：在 Telegram、飞书、QQ、钉钉、企业微信中，`sender` 对应的是会话/群组 ID；若将群组加入白名单或配对，该群内所有成员均可审批卡片与操控会话，请仅信任全员可信的会话。`POST /reach/api/push` 默认关闭，开启后仅接受本机回环与 Bearer Token。详见 [SECURITY.md](SECURITY.md)。
+- **本地验证与许可证**：运行 `pnpm run check` 执行 lint、单测与 11 语 README 同步校验；完整架构与实测记录见 [ARCHITECTURE.md](ARCHITECTURE.md) 与 [docs/LIVE-VERIFICATION.md](docs/LIVE-VERIFICATION.md)。基于 [Apache-2.0](LICENSE) 开源。
