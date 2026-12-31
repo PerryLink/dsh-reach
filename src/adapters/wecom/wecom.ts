@@ -152,7 +152,7 @@ export class WeComAdapter implements ChannelAdapter {
   async send(request: OutboundRequest): Promise<void> {
     for (const part of request.parts) {
       if (part.type !== 'text') continue
-      for (const chunk of chunkUtf8(part.text, 3500)) {
+      for (const chunk of chunkUtf8(part.text, 2000)) {
         await this.options.transport.sendText(request.chatId, chunk)
       }
     }
