@@ -123,7 +123,7 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
     const text = harness.adapter.sent[0]?.parts[0]
     expect(text && text.type === 'text' ? text.text : '').toMatch(/🔐 P1 权限卡待处理/)
     expect(harness.adapter.sent[0]?.parts[0]).toMatchObject({ type: 'text' })
-    expect((harness.adapter.sent[0]?.parts[0] as { text: string }).text).toMatch(/卡号 #[0-9a-f]{6}/)
+    expect((harness.adapter.sent[0]?.parts[0] as { text: string } | undefined)?.text).toMatch(/卡号 #[0-9a-f]{6}/)
     // The promise must still be pending (no decision yet).
     let settled = false
     void outcome.then(() => { settled = true })
@@ -146,7 +146,7 @@ describe('dsh-reach bridge — decision mirror (the 19-patch behaviors)', () => 
     harness.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: 'P1=2' }] })
     await expect(first).resolves.toBe('rejected')
     // The second card carries its own stable token.
-    const tokenLine = (harness.adapter.sent[1]?.parts[0] as { text: string }).text
+    const tokenLine = (harness.adapter.sent[1]?.parts[0] as { text: string } | undefined)?.text ?? ''
     const token = /卡号 (#[0-9a-f]{6})/u.exec(tokenLine)?.[1]
     expect(token).toBeDefined()
     harness.bridge.handleInbound({ sender: 'u1', chatId: 'u1', parts: [{ type: 'text', text: `${token}=1` }] })

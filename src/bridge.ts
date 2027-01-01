@@ -343,7 +343,7 @@ export class Bridge {
     if (!target) return '未找到该工作区（用 /workspace 查看编号）。'
     const pathValue = workspaceDirectory(registry, target)
     if (!pathValue) return '该工作区没有可用路径。'
-    const workspaceCwd = { ...(this.state().workspaceCwd ?? {}), [sender]: pathValue }
+    const workspaceCwd = { ...this.state().workspaceCwd, [sender]: pathValue }
     this.persist({ workspaceCwd })
     return `已切换工作区: ${pathValue}（新会话生效；/session new 可立即创建）。`
   }
@@ -357,7 +357,7 @@ export class Bridge {
 
   /** /session new — forget the chat binding so the next inbound creates a fresh session. */
   newChatSession(sender: string): string {
-    const chatSessions = { ...(this.state().chatSessions ?? {}) }
+    const chatSessions = { ...this.state().chatSessions }
     delete chatSessions[sender]
     this.persist({ chatSessions })
     return '下一条消息将在当前工作区创建新会话。'
@@ -790,7 +790,7 @@ export class Bridge {
     }).catch((error: unknown) => {
       this.deps.log(`session create failed: ${String(error)}`)
     })
-    const chatSessions = { ...(this.state().chatSessions ?? {}), [sender]: sessionId }
+    const chatSessions = { ...this.state().chatSessions, [sender]: sessionId }
     this.persist({ chatSessions })
     return sessionId
   }

@@ -85,7 +85,7 @@ export class ChannelRegistry {
   }
 
   private emit(entry: ChannelRegistration, event: RegistryEvent): void {
-    for (const listener of [...this.listeners]) listener(entry, event)
+    for (const listener of Array.from(this.listeners)) listener(entry, event)
   }
 }
 
