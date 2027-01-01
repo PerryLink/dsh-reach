@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "多渠道审批桥",
-    "description": "多渠道决策与远程控制桥：把任意工作区的审批卡与提问卡推到 IM 聊天并在聊天里作答，另带会话控制台与主动推送能力。"
+    "description": "多渠道 IM 决策与远程控制桥：把任意工作区审批/提问卡推到微信 iLink、Telegram、飞书等聊天软件并直接回复驱动会话，默认 Fail-Closed 配对。",
+    "detail": "docs/MARKET-zh.md"
   }
 }
