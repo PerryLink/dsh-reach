@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2027-01-02
+
+- Docs: standardize the 11-language READMEs, market docs, and documentation gate.
+- Release: patch version bump.
+
 ## [0.3.1] - 2026-12-31
 
 - Security: compare pairing codes with `crypto.timingSafeEqual`, lock pairing for 5 minutes after 5 consecutive failures, and satisfy `exactOptionalPropertyTypes` for `pairingLockedUntil`.
