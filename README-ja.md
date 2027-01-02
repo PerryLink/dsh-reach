@@ -12,6 +12,14 @@
 
 > **メンテナンス状況（Frozen）**：`2026-10-05` をもって新機能追加を凍結し、互換性と不具合修正のみ継続しています（`0.4.1-alpha.1` 対応済み）。新規導入には統合後の `dsh-phone-inbox` をご検討ください。
 
+<!-- automd:compat -->
+> 互換性：DSH `>=0.4.0-rc.1 <0.5.0-0`（`0.4.1-alpha.1` PTC 既定モード対応） · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · 最終検証 `dsh-v0.4.1-alpha.1`（2026-12-29）
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> npm 累計ダウンロード数：**12,927**（2026-09-03 ～ 2026-12-21、npm 公式集計）
+<!-- /automd:npm-downloads -->
+
 ## 課題と位置づけ
 
 離席中に DSH セッションが承認カードや質問カードで停止すると処理が進みません。`dsh-reach` は全ワークスペースの `approval/request` と `user-questions/request` を監視し、安定した `#token` と `P{n}` 番号付きで WeChat iLink・Telegram・Feishu および `0.3.0` 統合アダプター（Slack/Discord/WeCom/DingTalk）へミラー送信し、チャットから `1`/`2` や `/rp`・`/rq` で即座に応答できます。
@@ -42,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 インストール後、DSH を再起動して `cordis.patch.yml` を反映させます。
 
-### 2. ペアリングしてカードに応答
+### 2. チャネルをペアリング
 
-**Settings → Plugins → IM Bridge** で QR スキャンまたはトークンを設定し、ログ／設定画面のワンタイムペアリングコードを送信して紐づけます。カード受信後は以下のように返信します：
+**Settings → Plugins → IM Bridge** で QR スキャンまたはトークンを設定し、ログ／設定画面のワンタイムペアリングコードをボットへ送信して紐づけます。
+
+### 3. チャット返信で動作確認
+
+承認・質問カードを受信したら、チャットから以下のように返信して応答反映を確認します：
 
 ```text
 1

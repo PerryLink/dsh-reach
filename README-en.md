@@ -50,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 Restart DSH after installation so `cordis.patch.yml` takes effect.
 
-### 2. Pair & Answer Decision Cards
+### 2. Pair Your Channel
 
-Open **Settings → Plugins → IM Bridge** to scan the QR code or configure a channel token, send the one-time pairing code shown in the log/Settings page to bind your account, then answer incoming cards from chat:
+Open **Settings → Plugins → IM Bridge** to scan the QR code or configure a channel token, then send the one-time pairing code shown in the log/Settings page to bind your account.
+
+### 3. Verify Card Replies in Chat
+
+Once an approval or question card arrives, reply directly from chat to verify cross-workspace resolution:
 
 ```text
 1

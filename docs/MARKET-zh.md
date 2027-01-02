@@ -55,3 +55,9 @@ P1=1 P2=2
 | `silent` | `false` | 静默模式：仅推送最终回复，不推中间流式步骤 |
 | `pushToken` | `""` | 本地 `POST /reach/api/push` 的 Bearer Token（为空即禁用） |
 | `telegramToken` | `""` | Telegram 渠道的 Bot Token |
+
+## 安全与隐私边界
+
+- **默认 Fail-Closed 配对与防爆破**：安装后默认无人具备操控权限；`allowFrom` 为空时必须通过日志或设置页打印的一次性配对码绑定，采用 `crypto.timingSafeEqual` 常量时间比对与 5 次失败锁定 5 分钟机制。
+- **群聊身份边界**：在 Telegram、飞书、QQ、钉钉与企业微信渠道中，`sender` 对应聊天/群组 ID；将群组加入白名单或完成配对即授予该群全部成员审批与会话控制权限，请仅信任全员可信的聊天室，并在高敏场景启用 `authCode` 决策口令。
+- **本地推送接口与文件边界**：`POST /reach/api/push` 默认完全关闭，仅在 `pushToken` 非空时启用，且强制限制为本机回环访问、Bearer Token 鉴权与 64 KiB 请求体上限；`reach_send` 仅支持经路径校验的文本附加，不执行二进制文件上传。

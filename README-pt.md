@@ -12,6 +12,14 @@ Versão atual `v0.3.1` · `Frozen` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.19.0
 
 > **Status de manutenção (Frozen)**: Congelado desde `2026-10-05` sem novos recursos; recebe apenas correções de compatibilidade e falhas reais (alinhado com `0.4.1-alpha.1`). Para novas implantações, consulte o `dsh-phone-inbox`.
 
+<!-- automd:compat -->
+> Compatibilidade: DSH `>=0.4.0-rc.1 <0.5.0-0` (alinhado ao modo PTC padrão `0.4.1-alpha.1`) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · Última verificação `dsh-v0.4.1-alpha.1` (2026-12-29)
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> Downloads acumulados no npm: **12,927** (2026-09-03 a 2026-12-21, dados oficiais do npm)
+<!-- /automd:npm-downloads -->
+
 ## Problema e posicionamento
 
 Ao sair da frente do computador, qualquer sessão DSH para assim que um cartão de aprovação ou pergunta aguarda resposta. O `dsh-reach` observa `approval/request` e `user-questions/request` em qualquer workspace, espelha cartões com IDs estáveis `#token` e `P{n}` para WeChat iLink, Telegram, Feishu e o adaptador unificado `0.3.0` (Slack/Discord/WeCom/DingTalk), permitindo responder `1`/`2` ou `/rp`/`/rq` pelo chat.
@@ -42,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 Reinicie o DSH após a instalação para aplicar `cordis.patch.yml`.
 
-### 2. Parear e responder cartões
+### 2. Parear o canal
 
-Abra **Settings → Plugins → IM Bridge**, leia o QR ou configure o token do canal, envie o código único de pareamento ao bot e responda aos cartões recebidos:
+Abra **Settings → Plugins → IM Bridge**, leia o QR ou configure o token do canal e envie o código único de pareamento ao bot para vincular sua conta.
+
+### 3. Verificar respostas no chat
+
+Quando um cartão de aprovação ou pergunta chegar, responda diretamente no chat para confirmar a sincronização:
 
 ```text
 1

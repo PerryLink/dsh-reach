@@ -55,3 +55,9 @@ P1=1 P2=2
 | `silent` | `false` | Push final replies only instead of intermediate steps |
 | `pushToken` | `""` | Bearer token for loopback `POST /reach/api/push` (empty disables route) |
 | `telegramToken` | `""` | Bot token for the Telegram channel |
+
+## Security & Privacy Boundaries
+
+- **Fail-Closed pairing and brute-force lockout**: No sender is authorized by default. When `allowFrom` is empty, ownership requires submitting the one-time pairing code shown in logs or Settings, verified via `crypto.timingSafeEqual` with a 5-failure / 5-minute lockout.
+- **Group-chat identity boundary**: In Telegram, Feishu, QQ, DingTalk, and WeCom, `sender` identifies the chat or group ID; allowlisting or pairing a group grants every member approval and session-control access. Only authorize fully trusted chats and enable `authCode` for high-sensitivity approvals.
+- **Loopback push API and text-only tool scope**: `POST /reach/api/push` remains disabled until `pushToken` is set, and is restricted to loopback requests with Bearer token auth and a 64 KiB body cap. `reach_send` only appends path-checked text from `filePath` and does not upload binary files.

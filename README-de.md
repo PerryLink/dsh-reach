@@ -12,6 +12,14 @@ Aktuelle Version `v0.3.1` · `Frozen` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.1
 
 > **Wartungsstatus (Frozen)**: Seit `2026-10-05` eingefroren ohne neue Features; erhält nur noch Kompatibilitäts- und Fehlerkorrekturen (auf `0.4.1-alpha.1` abgestimmt). Für neue Einsätze siehe `dsh-phone-inbox`.
 
+<!-- automd:compat -->
+> Kompatibilität: DSH `>=0.4.0-rc.1 <0.5.0-0` (abgestimmt auf `0.4.1-alpha.1` Standard-PTC-Modus) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · Zuletzt geprüft `dsh-v0.4.1-alpha.1` (2026-12-29)
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> Kumulierte npm-Downloads: **12,927** (2026-09-03 bis 2026-12-21, offizielle npm-Zahlen)
+<!-- /automd:npm-downloads -->
+
 ## Problem und Positionierung
 
 Sobald du den Schreibtisch verlässt, hält jede DSH-Sitzung bei der nächsten Freigabe- oder Fragekarte an. `dsh-reach` beobachtet `approval/request` und `user-questions/request` über alle Workspaces hinweg, spiegelt Karten mit stabilen `#token`- und `P{n}`-IDs in WeChat iLink, Telegram, Feishu sowie den vereinheitlichten `0.3.0`-Adapter (Slack/Discord/WeCom/DingTalk) und lässt dich direkt mit `1`/`2` oder `/rp`/`/rq` antworten.
@@ -42,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 Starte DSH nach der Installation neu, damit `cordis.patch.yml` aktiv wird.
 
-### 2. Koppeln und Karten beantworten
+### 2. Kanal koppeln
 
-Öffne **Settings → Plugins → IM Bridge**, scanne den QR-Code oder hinterlege ein Kanal-Token, sende den Einmal-Kopplungscode an den Bot und antworte auf eingehende Karten:
+Öffne **Settings → Plugins → IM Bridge**, scanne den QR-Code oder hinterlege ein Kanal-Token und sende den Einmal-Kopplungscode an den Bot.
+
+### 3. Kartenantworten im Chat prüfen
+
+Sobald eine Freigabe- oder Fragekarte eintrifft, antworte direkt im Chat zur Funktionsprüfung:
 
 ```text
 1

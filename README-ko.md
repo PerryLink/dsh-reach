@@ -12,6 +12,14 @@
 
 > **유지보수 상태(Frozen)**: `2026-10-05`부터 신규 기능 추가가 동결되었으며 호환성 및 실제 버그 수정만 제공합니다(`0.4.1-alpha.1` 정렬 완료). 신규 구축 시 통합 후속인 `dsh-phone-inbox`를 참고하세요.
 
+<!-- automd:compat -->
+> 호환성: DSH `>=0.4.0-rc.1 <0.5.0-0`(`0.4.1-alpha.1` PTC 기본 모드 정렬) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · 최근 검증 `dsh-v0.4.1-alpha.1` (2026-12-29)
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> npm 누적 다운로드: **12,927** (2026-09-03 ~ 2026-12-21, npm 공식 집계)
+<!-- /automd:npm-downloads -->
+
 ## 배경과 포지셔닝
 
 자리를 비운 사이 DSH 세션이 승인 카드나 질문 카드에서 멈추면 작업이 중단됩니다. `dsh-reach`는 모든 워크스페이스의 `approval/request`와 `user-questions/request`를 감지해 안정적인 `#token` 및 `P{n}` 번호로 WeChat iLink, Telegram, Feishu 및 `0.3.0` 통합 어댑터(Slack/Discord/WeCom/DingTalk)에 미러링하고, 채팅에서 `1`/`2` 또는 `/rp`, `/rq`로 바로 응답할 수 있게 합니다.
@@ -42,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 설치 후 `cordis.patch.yml` 반영을 위해 DSH를 재시작하세요.
 
-### 2. 페어링 및 카드 응답
+### 2. 채널 페어링
 
-**Settings → Plugins → IM Bridge**에서 QR 스캔 또는 채널 토큰을 설정하고, 로그/설정 페이지의 일회용 페어링 코드를 봇에게 전송해 계정을 연결한 뒤 수신 카드에 응답합니다:
+**Settings → Plugins → IM Bridge**에서 QR 스캔 또는 채널 토큰을 설정하고, 로그/설정 페이지의 일회용 페어링 코드를 봇에게 전송해 계정을 연결합니다.
+
+### 3. 채팅 응답으로 검증
+
+승인/질문 카드가 도착하면 채팅에서 아래와 같이 응답해 반영 여부를 확인합니다:
 
 ```text
 1

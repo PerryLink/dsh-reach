@@ -12,6 +12,14 @@
 
 > **維護狀態（已凍結 / Frozen）**：自 `2026-10-05` 起不再新增特性，僅保留相容性與故障修復（已對齊 `0.4.1-alpha.1`）；新部署建議關注合併收口後的 `dsh-phone-inbox`。
 
+<!-- automd:compat -->
+> 相容性：DSH `>=0.4.0-rc.1 <0.5.0-0`（已對齊 `0.4.1-alpha.1` 與 PTC 預設模式） · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · 最近核驗 `dsh-v0.4.1-alpha.1`（2026-12-29）
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> npm 累計下載量：**12,927**（2026-09-03 至 2026-12-21，npm 官方口徑）
+<!-- /automd:npm-downloads -->
+
 ## 痛點與定位
 
 離開電腦時，DSH 工作階段一旦停在工具審批或提問卡片就會中斷。`dsh-reach` 監聽任意工作區的 `approval/request` 與 `user-questions/request`，將卡片以穩定的 `#token` 與 `P{n}` 編號鏡像推送至微信 iLink、Telegram、飛書及 `0.3.0` 統一轉接器支援的 Slack/Discord/企業微信/釘釘，在手機聊天視窗回覆 `1`/`2` 或 `/rp`、`/rq` 即可與 Web GUI 同步落錘。
@@ -42,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 安裝後重啟 DSH 使 `cordis.patch.yml` 生效。
 
-### 2. 完成配對並回覆審批卡
+### 2. 完成配對綁定
 
-在 DSH Web GUI 開啟 **Settings → Plugins → IM Bridge** 掃碼或設定管道 Token，將日誌/設定頁顯示的一次性配對碼傳給機器人完成綁定；收到卡片後直接回覆：
+在 DSH Web GUI 開啟 **Settings → Plugins → IM Bridge** 掃碼或設定管道 Token，將日誌/設定頁顯示的一次性配對碼傳給機器人完成綁定。
+
+### 3. 回覆審批卡與命令驗證
+
+收到待審批卡片後，在手機聊天視窗直接回覆以下指令驗證跨工作區回寫與工作階段控制：
 
 ```text
 1

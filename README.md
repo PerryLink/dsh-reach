@@ -50,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 安装后重启 DSH 使 `cordis.patch.yml` 生效。
 
-### 2. 完成配对并回复审批卡
+### 2. 完成配对绑定
 
-在 DSH Web GUI 打开 **Settings → Plugins → IM Bridge** 扫码或配置渠道 Token，将日志/设置页显示的一次性配对码发送给机器人完成绑定；收到待审批卡片后直接回复：
+在 DSH Web GUI 打开 **Settings → Plugins → IM Bridge** 扫码或配置渠道 Token，将日志/设置页显示的一次性配对码发送给机器人完成绑定。
+
+### 3. 回复审批卡与命令验证
+
+收到待审批卡片后，在手机聊天框直接回复以下指令验证跨工作区回写与会话控制：
 
 ```text
 1

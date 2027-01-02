@@ -12,6 +12,14 @@ Version actuelle `v0.3.1` · `Frozen` · `DSH >=0.2.0-0 <0.5.0-0` · `Node ^22.1
 
 > **Statut de maintenance (Frozen)** : Gelé depuis le `2026-10-05` sans nouvelles fonctionnalités ; ne reçoit que des correctifs de compatibilité et de bugs réels (aligné sur `0.4.1-alpha.1`). Pour un nouveau déploiement, voir `dsh-phone-inbox`.
 
+<!-- automd:compat -->
+> Compatibilité : DSH `>=0.4.0-rc.1 <0.5.0-0` (aligné sur le mode PTC par défaut `0.4.1-alpha.1`) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · Dernière vérification `dsh-v0.4.1-alpha.1` (2026-12-29)
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> Téléchargements npm cumulés : **12,927** (2026-09-03 au 2026-12-21, chiffres officiels npm)
+<!-- /automd:npm-downloads -->
+
 ## Problème et positionnement
 
 Lorsque vous quittez votre poste, une session DSH s'arrête dès qu'une carte d'approbation ou de question attend une réponse. `dsh-reach` observe `approval/request` et `user-questions/request` sur tous les espaces de travail, les reflète avec des identifiants stables `#token` et `P{n}` vers WeChat iLink, Telegram, Feishu et l'adaptateur unifié `0.3.0` (Slack/Discord/WeCom/DingTalk), et permet de répondre `1`/`2` ou `/rp`/`/rq` depuis le chat.
@@ -42,9 +50,13 @@ dsh plugin --profile web add dsh-reach
 
 Redémarrez DSH après l'installation afin d'appliquer `cordis.patch.yml`.
 
-### 2. Appairer et répondre aux cartes
+### 2. Appairer le canal
 
-Ouvrez **Settings → Plugins → IM Bridge**, scannez le QR ou configurez le jeton du canal, envoyez le code d'appairage unique au bot puis répondez aux cartes reçues :
+Ouvrez **Settings → Plugins → IM Bridge**, scannez le QR ou configurez le jeton du canal, puis envoyez le code d'appairage unique au bot pour lier votre compte.
+
+### 3. Vérifier les réponses dans le chat
+
+À la réception d'une carte d'approbation ou de question, répondez directement dans le chat pour confirmer la synchronisation :
 
 ```text
 1
